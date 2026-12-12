@@ -1,0 +1,12 @@
+Source: ros-rolling-mavros-px4-events
+Section: misc
+Priority: optional
+Maintainer: "Vladimir Ermakov" <vooon341@gmail.com>
+Build-Depends: debhelper (>= 9.0.0), libgeographiclib-dev, liblzma-dev, ros-rolling-ament-cmake, ros-rolling-ament-cmake-gtest <!nocheck>, ros-rolling-ament-lint-auto <!nocheck>, ros-rolling-ament-lint-common <!nocheck>, ros-rolling-diagnostic-updater, ros-rolling-geometry-msgs, ros-rolling-libmavconn, ros-rolling-mavlink, ros-rolling-mavros, ros-rolling-mavros-msgs, ros-rolling-pluginlib, ros-rolling-rcl-interfaces, ros-rolling-rclcpp, ros-rolling-rcpputils, ros-rolling-sensor-msgs, ros-rolling-tf2-eigen, ros-rolling-tf2-ros, ros-rolling-ros-workspace
+Homepage: https://index.ros.org/p/mavros_px4_events/#rolling
+Standards-Version: 3.9.2
+
+Package: ros-rolling-mavros-px4-events
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgeographiclib-dev, liblzma-dev, ros-rolling-diagnostic-updater, ros-rolling-geometry-msgs, ros-rolling-libmavconn, ros-rolling-mavlink, ros-rolling-mavros, ros-rolling-mavros-msgs, ros-rolling-pluginlib, ros-rolling-rcl-interfaces, ros-rolling-rclcpp, ros-rolling-rcpputils, ros-rolling-sensor-msgs, ros-rolling-tf2-eigen, ros-rolling-tf2-ros, ros-rolling-ros-workspace
+Description: Optional PX4 event decoding plugin for MAVROS.
