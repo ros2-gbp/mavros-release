@@ -1,6 +1,6 @@
 # MAVROS
 
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/mavlink/mavros)](https://github.com/mavlink/mavros/releases) [![Documentation](https://readthedocs.org/projects/mavros/badge/?version=latest)](https://mavros.readthedocs.io/en/latest/) [![CI](https://github.com/mavlink/mavros/actions/workflows/main.yml/badge.svg)](https://github.com/mavlink/mavros/actions/workflows/main.yml) [![Gitter](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/mavlink/mavros)
+[![GitHub release (latest by date)](https://img.shields.io/github/v/release/mavlink/mavros)](https://github.com/mavlink/mavros/releases) [![Documentation](https://readthedocs.org/projects/mavros/badge/?version=latest)](https://mavros.readthedocs.io/en/latest/) [![CI](https://github.com/mavlink/mavros/actions/workflows/main.yml/badge.svg)](https://github.com/mavlink/mavros/actions/workflows/main.yml)
 
 **A MAVLink-to-ROS 2 bridge for drones.**
 
@@ -64,7 +64,7 @@ Launch the bridge against a flight controller (or a simulated one):
 
 ```shell
 ros2 launch mavros node.launch \
-  fcu_url:=udp://127.0.0.1:14550@127.0.0.1:14557
+  fcu_url:=udp://:14540@
 ```
 
 Then inspect the sensor stream:
@@ -85,7 +85,7 @@ waypoint missions.
 | `mavros_extras` | Optional plugins (cameras, gimbals, terrain, …) |
 | `mavros_msgs` | ROS 2 message and service interfaces |
 | `libmavconn` | MAVLink transport library (usable outside ROS) |
-| `test_mavros` | Hand-tests and SITL manual for PX4/ArduPilot |
+| `test_mavros` | Tests against ArduPilot SITL (not released) |
 | `mavros_examples` | Beginner-friendly ROS 2 example scripts (task control, waypoint missions, offboard) |
 
 ## Documentation
@@ -99,10 +99,11 @@ waypoint missions.
 
 Ask questions (not bug reports) on:
 
-- [MAVROS Gitter](https://gitter.im/mavlink/mavros)
 - [PX4 Discuss](https://discuss.px4.io/)
 - [PX4 Slack](https://slack.px4.io/)
 - [ArduPilot Discuss](https://discuss.ardupilot.org/)
+- [DroneCode](https://t.me/DroneCode) (Telegram) - PX4 community
+- [Flix](https://t.me/opensourcequadcopter) (Telegram) - the [open source quadcopter](https://quadcopter.dev/) project
 
 ## CI status
 

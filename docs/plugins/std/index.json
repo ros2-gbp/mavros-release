@@ -347,73 +347,73 @@
       {
         "name": "~/list",
         "type_name": "mavros_msgs::srv::FileList",
-        "line": 309,
+        "line": 311,
         "description": "List the contents of a directory on the FCU (FTP)."
       },
       {
         "name": "~/open",
         "type_name": "mavros_msgs::srv::FileOpen",
-        "line": 314,
+        "line": 316,
         "description": "Open a file on the FCU for reading or writing (FTP)."
       },
       {
         "name": "~/close",
         "type_name": "mavros_msgs::srv::FileClose",
-        "line": 319,
+        "line": 321,
         "description": "Close an open file on the FCU (FTP)."
       },
       {
         "name": "~/read",
         "type_name": "mavros_msgs::srv::FileRead",
-        "line": 324,
+        "line": 326,
         "description": "Read data from an open file on the FCU (FTP)."
       },
       {
         "name": "~/write",
         "type_name": "mavros_msgs::srv::FileWrite",
-        "line": 329,
+        "line": 331,
         "description": "Write data to an open file on the FCU (FTP)."
       },
       {
         "name": "~/mkdir",
         "type_name": "mavros_msgs::srv::FileMakeDir",
-        "line": 334,
+        "line": 336,
         "description": "Create a directory on the FCU (FTP)."
       },
       {
         "name": "~/rmdir",
         "type_name": "mavros_msgs::srv::FileRemoveDir",
-        "line": 339,
+        "line": 341,
         "description": "Remove a directory on the FCU (FTP)."
       },
       {
         "name": "~/remove",
         "type_name": "mavros_msgs::srv::FileRemove",
-        "line": 344,
+        "line": 346,
         "description": "Remove a file on the FCU (FTP)."
       },
       {
         "name": "~/truncate",
         "type_name": "mavros_msgs::srv::FileTruncate",
-        "line": 349,
+        "line": 351,
         "description": "Truncate a file to a given length on the FCU (FTP)."
       },
       {
         "name": "~/reset",
         "type_name": "std_srvs::srv::Empty",
-        "line": 354,
+        "line": 356,
         "description": "Reset the FTP session on both sides (FTP)."
       },
       {
         "name": "~/rename",
         "type_name": "mavros_msgs::srv::FileRename",
-        "line": 359,
+        "line": 361,
         "description": "Rename a file on the FCU (FTP)."
       },
       {
         "name": "~/checksum",
         "type_name": "mavros_msgs::srv::FileChecksum",
-        "line": 364,
+        "line": 366,
         "description": "Calculate the CRC32 checksum of a file on the FCU (FTP)."
       }
     ],
@@ -426,7 +426,7 @@
         "message_name": "FILE_TRANSFER_PROTOCOL",
         "msg_id_expr": "mavlink::common::msg::FILE_TRANSFER_PROTOCOL::MSG_ID",
         "dialect": "common",
-        "line": 469,
+        "line": 475,
         "msg_id": 110,
         "description": "handler for mavlink::common::msg::FILE_TRANSFER_PROTOCOL"
       }
@@ -579,7 +579,7 @@
         "message_name": "MISSION_ACK",
         "msg_id_expr": "mavlink::common::msg::MISSION_ACK::MSG_ID",
         "dialect": "common",
-        "line": 604,
+        "line": 611,
         "msg_id": 47
       },
       {
@@ -588,7 +588,7 @@
         "message_name": "MISSION_CLEAR_ALL",
         "msg_id_expr": "mavlink::common::msg::MISSION_CLEAR_ALL::MSG_ID",
         "dialect": "common",
-        "line": 592,
+        "line": 599,
         "msg_id": 45
       },
       {
@@ -597,7 +597,7 @@
         "message_name": "MISSION_COUNT",
         "msg_id_expr": "mavlink::common::msg::MISSION_COUNT::MSG_ID",
         "dialect": "common",
-        "line": 566,
+        "line": 573,
         "msg_id": 44
       },
       {
@@ -624,7 +624,7 @@
         "message_name": "MISSION_REQUEST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST::MSG_ID",
         "dialect": "common",
-        "line": 519,
+        "line": 526,
         "msg_id": 40
       },
       {
@@ -633,7 +633,7 @@
         "message_name": "MISSION_REQUEST_INT",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_INT::MSG_ID",
         "dialect": "common",
-        "line": 531,
+        "line": 538,
         "msg_id": 51
       },
       {
@@ -642,7 +642,7 @@
         "message_name": "MISSION_REQUEST_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_LIST::MSG_ID",
         "dialect": "common",
-        "line": 554,
+        "line": 561,
         "msg_id": 43
       },
       {
@@ -651,7 +651,7 @@
         "message_name": "MISSION_SET_CURRENT",
         "msg_id_expr": "mavlink::common::msg::MISSION_SET_CURRENT::MSG_ID",
         "dialect": "common",
-        "line": 543,
+        "line": 550,
         "msg_id": 41
       },
       {
@@ -660,7 +660,7 @@
         "message_name": "MISSION_WRITE_PARTIAL_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_WRITE_PARTIAL_LIST::MSG_ID",
         "dialect": "common",
-        "line": 581,
+        "line": 588,
         "msg_id": 38
       }
     ]
@@ -898,7 +898,7 @@
         "message_name": "LOCAL_POSITION_NED_SYSTEM_GLOBAL_OFFSET",
         "msg_id_expr": "mavlink::common::msg::LOCAL_POSITION_NED_SYSTEM_GLOBAL_OFFSET::MSG_ID",
         "dialect": "common",
-        "line": 481,
+        "line": 480,
         "msg_id": 89
       }
     ],
@@ -909,7 +909,7 @@
         "message_name": "SET_GPS_GLOBAL_ORIGIN",
         "msg_id_expr": "mavlink::common::msg::SET_GPS_GLOBAL_ORIGIN::MSG_ID",
         "dialect": "common",
-        "line": 597,
+        "line": 596,
         "msg_id": 48
       }
     ]
@@ -925,8 +925,8 @@
       {
         "name": "~/home",
         "type_name": "mavros_msgs::msg::HomePosition",
-        "line": 70,
-        "description": "Publish home position (HOME_POSITION).",
+        "line": 72,
+        "description": "Publish home position (HOME_POSITION). The local position, orientation and approach are in the UAS map frame.",
         "qos": {
           "kind": "named",
           "name": "StateQoS",
@@ -938,7 +938,7 @@
       {
         "name": "~/set",
         "type_name": "mavros_msgs::msg::HomePosition",
-        "line": 74,
+        "line": 76,
         "description": "Set home position (SET_HOME_POSITION).",
         "qos": {
           "kind": "inline",
@@ -950,7 +950,7 @@
       {
         "name": "~/req_update",
         "type_name": "std_srvs::srv::Trigger",
-        "line": 80,
+        "line": 82,
         "description": "Request home position update (MAV_CMD_GET_HOME_POSITION).",
         "qos": {
           "kind": "named",
@@ -963,7 +963,7 @@
       {
         "name": "cmd/command",
         "type_name": "mavros_msgs::srv::CommandLong",
-        "line": 66,
+        "line": 67,
         "description": "Client to request home position via command (MAV_CMD_GET_HOME_POSITION).",
         "qos": {
           "kind": "named",
@@ -980,7 +980,7 @@
         "message_name": "HOME_POSITION",
         "msg_id_expr": "mavlink::common::msg::HOME_POSITION::MSG_ID",
         "dialect": "common",
-        "line": 143,
+        "line": 145,
         "msg_id": 242
       }
     ],
@@ -991,7 +991,7 @@
         "message_name": "SET_HOME_POSITION",
         "msg_id_expr": "mavlink::common::msg::SET_HOME_POSITION::MSG_ID",
         "dialect": "common",
-        "line": 218,
+        "line": 223,
         "msg_id": 243
       }
     ]
@@ -1007,8 +1007,8 @@
       {
         "name": "~/data",
         "type_name": "sensor_msgs::msg::Imu",
-        "line": 118,
-        "description": "Publish fused IMU data (ATTITUDE / ATTITUDE_QUATERNION).",
+        "line": 121,
+        "description": "Publish fused IMU data (ATTITUDE / ATTITUDE_QUATERNION / ATTITUDE_QUATERNION_COV).",
         "qos": {
           "kind": "named",
           "name": "SensorDataQoS",
@@ -1018,7 +1018,7 @@
       {
         "name": "~/euler",
         "type_name": "geometry_msgs::msg::Vector3Stamped",
-        "line": 120,
+        "line": 123,
         "description": "Publish FCU Euler attitude (roll, pitch, yaw rad), aircraft -> NED. Not ~/data.",
         "qos": {
           "kind": "named",
@@ -1029,7 +1029,7 @@
       {
         "name": "~/data_raw",
         "type_name": "sensor_msgs::msg::Imu",
-        "line": 122,
+        "line": 125,
         "description": "Publish raw IMU and acceleration data (RAW_IMU / SCALED_IMU / HIGHRES_IMU).",
         "qos": {
           "kind": "named",
@@ -1040,7 +1040,7 @@
       {
         "name": "~/mag",
         "type_name": "sensor_msgs::msg::MagneticField",
-        "line": 124,
+        "line": 127,
         "description": "Publish filtered magnetic field data (RAW_IMU / SCALED_IMU / HIGHRES_IMU).",
         "qos": {
           "kind": "named",
@@ -1051,7 +1051,7 @@
       {
         "name": "~/temperature_imu",
         "type_name": "sensor_msgs::msg::Temperature",
-        "line": 126,
+        "line": 129,
         "description": "Publish IMU temperature (HIGHRES_IMU).",
         "qos": {
           "kind": "named",
@@ -1062,7 +1062,7 @@
       {
         "name": "~/temperature_baro",
         "type_name": "sensor_msgs::msg::Temperature",
-        "line": 130,
+        "line": 133,
         "description": "Publish barometer temperature (SCALED_PRESSURE).",
         "qos": {
           "kind": "named",
@@ -1073,7 +1073,7 @@
       {
         "name": "~/static_pressure",
         "type_name": "sensor_msgs::msg::FluidPressure",
-        "line": 134,
+        "line": 137,
         "description": "Publish absolute (static) pressure (SCALED_PRESSURE / HIGHRES_IMU).",
         "qos": {
           "kind": "named",
@@ -1084,7 +1084,7 @@
       {
         "name": "~/diff_pressure",
         "type_name": "sensor_msgs::msg::FluidPressure",
-        "line": 138,
+        "line": 141,
         "description": "Publish differential pressure (SCALED_PRESSURE / HIGHRES_IMU).",
         "qos": {
           "kind": "named",
@@ -1100,35 +1100,35 @@
       {
         "name": "frame_id",
         "type_name": "string",
-        "line": 83,
+        "line": 86,
         "default_value": "\"base_link\"",
         "description": "Coordinate frame used for the published IMU topics."
       },
       {
         "name": "linear_acceleration_stdev",
         "type_name": "double",
-        "line": 89,
+        "line": 92,
         "default_value": "0.0003",
         "description": "Standard deviation of the linear acceleration."
       },
       {
         "name": "angular_velocity_stdev",
         "type_name": "",
-        "line": 95,
+        "line": 98,
         "default_value": "0.02 * (M_PI / 180.0)",
         "description": "Standard deviation of the angular velocity."
       },
       {
         "name": "orientation_stdev",
         "type_name": "double",
-        "line": 101,
+        "line": 104,
         "default_value": "1.0",
         "description": "Standard deviation of the orientation."
       },
       {
         "name": "magnetic_stdev",
         "type_name": "double",
-        "line": 107,
+        "line": 110,
         "default_value": "0.0",
         "description": "Standard deviation of the magnetic field."
       }
@@ -1140,7 +1140,7 @@
         "message_name": "ATTITUDE",
         "msg_id_expr": "mavlink::common::msg::ATTITUDE::MSG_ID",
         "dialect": "common",
-        "line": 343,
+        "line": 369,
         "msg_id": 30
       },
       {
@@ -1149,8 +1149,17 @@
         "message_name": "ATTITUDE_QUATERNION",
         "msg_id_expr": "mavlink::common::msg::ATTITUDE_QUATERNION::MSG_ID",
         "dialect": "common",
-        "line": 397,
+        "line": 424,
         "msg_id": 31
+      },
+      {
+        "handler": "handle_attitude_quaternion_cov",
+        "message_type": "mavlink::common::msg::ATTITUDE_QUATERNION_COV",
+        "message_name": "ATTITUDE_QUATERNION_COV",
+        "msg_id_expr": "mavlink::common::msg::ATTITUDE_QUATERNION_COV::MSG_ID",
+        "dialect": "common",
+        "line": 474,
+        "msg_id": 61
       },
       {
         "handler": "handle_highres_imu",
@@ -1158,7 +1167,7 @@
         "message_name": "HIGHRES_IMU",
         "msg_id_expr": "mavlink::common::msg::HIGHRES_IMU::MSG_ID",
         "dialect": "common",
-        "line": 447,
+        "line": 512,
         "msg_id": 105
       },
       {
@@ -1167,7 +1176,7 @@
         "message_name": "RAW_IMU",
         "msg_id_expr": "mavlink::common::msg::RAW_IMU::MSG_ID",
         "dialect": "common",
-        "line": 539,
+        "line": 604,
         "msg_id": 27
       },
       {
@@ -1176,7 +1185,7 @@
         "message_name": "SCALED_IMU",
         "msg_id_expr": "mavlink::common::msg::SCALED_IMU::MSG_ID",
         "dialect": "common",
-        "line": 597,
+        "line": 662,
         "msg_id": 26
       },
       {
@@ -1185,7 +1194,7 @@
         "message_name": "SCALED_PRESSURE",
         "msg_id_expr": "mavlink::common::msg::SCALED_PRESSURE::MSG_ID",
         "dialect": "common",
-        "line": 637,
+        "line": 702,
         "msg_id": 29
       }
     ],
@@ -1202,7 +1211,7 @@
       {
         "name": "~/pose",
         "type_name": "geometry_msgs::msg::PoseStamped",
-        "line": 88,
+        "line": 92,
         "description": "Local position (LOCAL_POSITION_NED).",
         "qos": {
           "kind": "named",
@@ -1213,7 +1222,7 @@
       {
         "name": "~/pose_cov",
         "type_name": "geometry_msgs::msg::PoseWithCovarianceStamped",
-        "line": 90,
+        "line": 94,
         "description": "Local position with covariance (LOCAL_POSITION_NED_COV).",
         "qos": {
           "kind": "named",
@@ -1224,7 +1233,7 @@
       {
         "name": "~/velocity_local",
         "type_name": "geometry_msgs::msg::TwistStamped",
-        "line": 93,
+        "line": 97,
         "description": "Local velocity in NED frame (LOCAL_POSITION_NED).",
         "qos": {
           "kind": "named",
@@ -1235,7 +1244,7 @@
       {
         "name": "~/velocity_body",
         "type_name": "geometry_msgs::msg::TwistStamped",
-        "line": 96,
+        "line": 100,
         "description": "Local velocity in body frame (LOCAL_POSITION_NED).",
         "qos": {
           "kind": "named",
@@ -1246,7 +1255,7 @@
       {
         "name": "~/velocity_body_cov",
         "type_name": "geometry_msgs::msg::TwistWithCovarianceStamped",
-        "line": 100,
+        "line": 104,
         "description": "Local velocity with covariance (LOCAL_POSITION_NED_COV).",
         "qos": {
           "kind": "named",
@@ -1257,7 +1266,7 @@
       {
         "name": "~/accel",
         "type_name": "geometry_msgs::msg::AccelWithCovarianceStamped",
-        "line": 103,
+        "line": 107,
         "description": "Local acceleration with covariance (LOCAL_POSITION_NED_COV).",
         "qos": {
           "kind": "named",
@@ -1268,7 +1277,7 @@
       {
         "name": "~/odom",
         "type_name": "nav_msgs::msg::Odometry",
-        "line": 107,
+        "line": 111,
         "description": "Local odometry (LOCAL_POSITION_NED / LOCAL_POSITION_NED_COV).",
         "qos": {
           "kind": "named",
@@ -1284,28 +1293,28 @@
       {
         "name": "frame_id",
         "type_name": "string",
-        "line": 62,
+        "line": 66,
         "default_value": "\"map\"",
         "description": "header frame_id. default to map (world-fixed, ENU as per REP-105). Set the frame id for the published messages."
       },
       {
         "name": "tf.send",
         "type_name": "bool",
-        "line": 70,
+        "line": 74,
         "default_value": "false",
         "description": "Important tf subsection Report the transform from world to base_link here. Enable publishing of the world to base_link TF tree."
       },
       {
         "name": "tf.frame_id",
         "type_name": "string",
-        "line": 75,
+        "line": 79,
         "default_value": "\"map\"",
         "description": "World frame id for the published TF."
       },
       {
         "name": "tf.child_frame_id",
         "type_name": "string",
-        "line": 80,
+        "line": 84,
         "default_value": "\"base_link\"",
         "description": "Body frame id for the published TF."
       }
@@ -1317,7 +1326,7 @@
         "message_name": "LOCAL_POSITION_NED",
         "msg_id_expr": "mavlink::common::msg::LOCAL_POSITION_NED::MSG_ID",
         "dialect": "common",
-        "line": 149,
+        "line": 158,
         "msg_id": 32
       },
       {
@@ -1326,8 +1335,17 @@
         "message_name": "LOCAL_POSITION_NED_COV",
         "msg_id_expr": "mavlink::common::msg::LOCAL_POSITION_NED_COV::MSG_ID",
         "dialect": "common",
-        "line": 216,
+        "line": 250,
         "msg_id": 64
+      },
+      {
+        "handler": "handle_attitude_quaternion_cov",
+        "message_type": "mavlink::common::msg::ATTITUDE_QUATERNION_COV",
+        "message_name": "ATTITUDE_QUATERNION_COV",
+        "msg_id_expr": "mavlink::common::msg::ATTITUDE_QUATERNION_COV::MSG_ID",
+        "dialect": "common",
+        "line": 229,
+        "msg_id": 61
       }
     ],
     "mavlink_publications": []
@@ -1748,7 +1766,7 @@
         "message_name": "MISSION_ACK",
         "msg_id_expr": "mavlink::common::msg::MISSION_ACK::MSG_ID",
         "dialect": "common",
-        "line": 604,
+        "line": 611,
         "msg_id": 47
       },
       {
@@ -1757,7 +1775,7 @@
         "message_name": "MISSION_CLEAR_ALL",
         "msg_id_expr": "mavlink::common::msg::MISSION_CLEAR_ALL::MSG_ID",
         "dialect": "common",
-        "line": 592,
+        "line": 599,
         "msg_id": 45
       },
       {
@@ -1766,7 +1784,7 @@
         "message_name": "MISSION_COUNT",
         "msg_id_expr": "mavlink::common::msg::MISSION_COUNT::MSG_ID",
         "dialect": "common",
-        "line": 566,
+        "line": 573,
         "msg_id": 44
       },
       {
@@ -1793,7 +1811,7 @@
         "message_name": "MISSION_REQUEST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST::MSG_ID",
         "dialect": "common",
-        "line": 519,
+        "line": 526,
         "msg_id": 40
       },
       {
@@ -1802,7 +1820,7 @@
         "message_name": "MISSION_REQUEST_INT",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_INT::MSG_ID",
         "dialect": "common",
-        "line": 531,
+        "line": 538,
         "msg_id": 51
       },
       {
@@ -1811,7 +1829,7 @@
         "message_name": "MISSION_REQUEST_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_LIST::MSG_ID",
         "dialect": "common",
-        "line": 554,
+        "line": 561,
         "msg_id": 43
       },
       {
@@ -1820,7 +1838,7 @@
         "message_name": "MISSION_SET_CURRENT",
         "msg_id_expr": "mavlink::common::msg::MISSION_SET_CURRENT::MSG_ID",
         "dialect": "common",
-        "line": 543,
+        "line": 550,
         "msg_id": 41
       },
       {
@@ -1829,7 +1847,7 @@
         "message_name": "MISSION_WRITE_PARTIAL_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_WRITE_PARTIAL_LIST::MSG_ID",
         "dialect": "common",
-        "line": 581,
+        "line": 588,
         "msg_id": 38
       }
     ]
@@ -1942,7 +1960,14 @@
     ],
     "services": [],
     "clients": [],
-    "parameters": [],
+    "parameters": [
+      {
+        "name": "send_force",
+        "type_name": "bool",
+        "line": 48,
+        "default_value": "false"
+      }
+    ],
     "mavlink_subscriptions": [],
     "mavlink_publications": [
       {
@@ -2022,7 +2047,7 @@
       {
         "name": "~/local",
         "type_name": "geometry_msgs::msg::PoseStamped",
-        "line": 73,
+        "line": 75,
         "description": "Local position setpoint (SET_POSITION_TARGET_LOCAL_NED).",
         "qos": {
           "kind": "named",
@@ -2033,8 +2058,8 @@
       {
         "name": "~/global",
         "type_name": "geographic_msgs::msg::GeoPoseStamped",
-        "line": 78,
-        "description": "Global position setpoint (SET_POSITION_TARGET_GLOBAL_INT).",
+        "line": 81,
+        "description": "Global position setpoint (SET_POSITION_TARGET_GLOBAL_INT). Altitude is WGS84 ellipsoid height and is converted to AMSL.",
         "qos": {
           "kind": "named",
           "name": "SensorDataQoS",
@@ -2044,8 +2069,8 @@
       {
         "name": "~/global_to_local",
         "type_name": "geographic_msgs::msg::GeoPoseStamped",
-        "line": 84,
-        "description": "Global setpoint converted to local setpoint (SET_POSITION_TARGET_LOCAL_NED).",
+        "line": 88,
+        "description": "Global setpoint converted to local setpoint (SET_POSITION_TARGET_LOCAL_NED). Sent only while recent global and local positions are known.",
         "qos": {
           "kind": "named",
           "name": "SensorDataQoS",
@@ -2055,7 +2080,7 @@
       {
         "name": "global_position/global",
         "type_name": "sensor_msgs::msg::NavSatFix",
-        "line": 89,
+        "line": 93,
         "description": "Current global position used for conversion.",
         "qos": {
           "kind": "named",
@@ -2066,7 +2091,7 @@
       {
         "name": "local_position/pose",
         "type_name": "geometry_msgs::msg::PoseStamped",
-        "line": 94,
+        "line": 98,
         "description": "Current local position used for conversion.",
         "qos": {
           "kind": "named",
@@ -2081,7 +2106,7 @@
       {
         "name": "mav_frame",
         "type_name": "string",
-        "line": 56,
+        "line": 58,
         "default_value": "\"LOCAL_NED\""
       }
     ],
@@ -2392,7 +2417,7 @@
       {
         "name": "state",
         "type_name": "mavros_msgs::msg::State",
-        "line": 588,
+        "line": 652,
         "description": "Publish connection, armed and mode state (HEARTBEAT).",
         "qos": {
           "kind": "named",
@@ -2403,7 +2428,7 @@
       {
         "name": "extended_state",
         "type_name": "mavros_msgs::msg::ExtendedState",
-        "line": 591,
+        "line": 655,
         "description": "Publish VTOL and landed state (EXTENDED_SYS_STATE).",
         "qos": {
           "kind": "named",
@@ -2414,7 +2439,7 @@
       {
         "name": "sys_status",
         "type_name": "mavros_msgs::msg::SysStatus",
-        "line": 594,
+        "line": 658,
         "description": "Publish system and battery status (SYS_STATUS).",
         "qos": {
           "kind": "named",
@@ -2425,7 +2450,7 @@
       {
         "name": "estimator_status",
         "type_name": "mavros_msgs::msg::EstimatorStatus",
-        "line": 597,
+        "line": 661,
         "description": "Publish estimator status flags (ESTIMATOR_STATUS).",
         "qos": {
           "kind": "named",
@@ -2436,7 +2461,7 @@
       {
         "name": "battery",
         "type_name": "sensor_msgs::msg::BatteryState",
-        "line": 600,
+        "line": 664,
         "description": "Publish battery state (BATTERY_STATUS).",
         "qos": {
           "kind": "named",
@@ -2447,7 +2472,7 @@
       {
         "name": "statustext/recv",
         "type_name": "mavros_msgs::msg::StatusText",
-        "line": 603,
+        "line": 667,
         "description": "Publish status text received from the FCU (STATUSTEXT).",
         "qos": {
           "kind": "named",
@@ -2458,7 +2483,7 @@
       {
         "name": "status_event",
         "type_name": "mavros_msgs::msg::StatusEvent",
-        "line": 610,
+        "line": 674,
         "description": "Publish status events received from the FCU (EVENT).",
         "qos": {
           "kind": "named",
@@ -2471,7 +2496,7 @@
       {
         "name": "statustext/send",
         "type_name": "mavros_msgs::msg::StatusText",
-        "line": 606,
+        "line": 670,
         "description": "Send status text to the FCU (STATUSTEXT).",
         "qos": {
           "kind": "named",
@@ -2484,7 +2509,7 @@
       {
         "name": "set_mode",
         "type_name": "mavros_msgs::srv::SetMode",
-        "line": 630,
+        "line": 694,
         "description": "Change the flight mode (MAV_CMD_DO_SET_MODE / SET_MODE).",
         "qos": {
           "kind": "named",
@@ -2495,7 +2520,7 @@
       {
         "name": "set_stream_rate",
         "type_name": "mavros_msgs::srv::StreamRate",
-        "line": 636,
+        "line": 700,
         "description": "Set the stream rate of a MAVLink message (REQUEST_DATA_STREAM).",
         "qos": {
           "kind": "named",
@@ -2506,7 +2531,7 @@
       {
         "name": "set_message_interval",
         "type_name": "mavros_msgs::srv::MessageInterval",
-        "line": 642,
+        "line": 706,
         "description": "Set the interval of a MAVLink message (MAV_CMD_SET_MESSAGE_INTERVAL).",
         "qos": {
           "kind": "named",
@@ -2517,7 +2542,7 @@
       {
         "name": "vehicle_info_get",
         "type_name": "mavros_msgs::srv::VehicleInfoGet",
-        "line": 648,
+        "line": 712,
         "description": "Query information about the FCU and connected vehicles.",
         "qos": {
           "kind": "named",
@@ -2530,7 +2555,7 @@
       {
         "name": "cmd/command",
         "type_name": "mavros_msgs::srv::CommandLong",
-        "line": 626,
+        "line": 690,
         "description": "Client to send MAVLink commands to the command plugin (cmd/command).",
         "qos": {
           "kind": "named",
@@ -2543,35 +2568,35 @@
       {
         "name": "conn_timeout",
         "type_name": "double",
-        "line": 516,
+        "line": 580,
         "default_value": "10.0",
         "description": "Connection timeout in seconds before the link is considered lost."
       },
       {
         "name": "min_voltage",
         "type_name": "",
-        "line": 527,
+        "line": 591,
         "default_value": "std::vector<double>({10.0})",
         "description": "Minimum battery voltage per battery instance before a warning is raised."
       },
       {
         "name": "disable_diag",
         "type_name": "bool",
-        "line": 536,
+        "line": 600,
         "default_value": "false",
         "description": "Disable publishing diagnostic updates."
       },
       {
         "name": "heartbeat_mav_type",
         "type_name": "",
-        "line": 557,
+        "line": 621,
         "default_value": "utils::enum_to_name(\n        conn_heartbeat_mav_type)",
         "description": "MAV type of the heartbeat sent by the GCS."
       },
       {
         "name": "heartbeat_rate",
         "type_name": "double",
-        "line": 564,
+        "line": 628,
         "default_value": "1.0",
         "description": "Rate (Hz) at which the GCS heartbeat is sent to the FCU."
       }
@@ -2583,7 +2608,7 @@
         "message_name": "HEARTBEAT",
         "msg_id_expr": "mavlink::minimal::msg::HEARTBEAT::MSG_ID",
         "dialect": "minimal",
-        "line": 933,
+        "line": 1006,
         "msg_id": 0
       },
       {
@@ -2592,7 +2617,7 @@
         "message_name": "SYS_STATUS",
         "msg_id_expr": "mavlink::common::msg::SYS_STATUS::MSG_ID",
         "dialect": "common",
-        "line": 1003,
+        "line": 1076,
         "msg_id": 1
       },
       {
@@ -2601,7 +2626,7 @@
         "message_name": "STATUSTEXT",
         "msg_id_expr": "mavlink::common::msg::STATUSTEXT::MSG_ID",
         "dialect": "common",
-        "line": 1064,
+        "line": 1150,
         "msg_id": 253
       },
       {
@@ -2610,7 +2635,7 @@
         "message_name": "EVENT",
         "msg_id_expr": "mavlink::common::msg::EVENT::MSG_ID",
         "dialect": "common",
-        "line": 1080,
+        "line": 1166,
         "msg_id": 410
       },
       {
@@ -2619,7 +2644,7 @@
         "message_name": "MEMINFO",
         "msg_id_expr": "mavlink::ardupilotmega::msg::MEMINFO::MSG_ID",
         "dialect": "ardupilotmega",
-        "line": 1101,
+        "line": 1187,
         "msg_id": 152
       },
       {
@@ -2628,7 +2653,7 @@
         "message_name": "HWSTATUS",
         "msg_id_expr": "mavlink::ardupilotmega::msg::HWSTATUS::MSG_ID",
         "dialect": "ardupilotmega",
-        "line": 1109,
+        "line": 1195,
         "msg_id": 165
       },
       {
@@ -2637,7 +2662,7 @@
         "message_name": "AUTOPILOT_VERSION",
         "msg_id_expr": "mavlink::standard::msg::AUTOPILOT_VERSION::MSG_ID",
         "dialect": "standard",
-        "line": 1117,
+        "line": 1203,
         "msg_id": 148
       },
       {
@@ -2646,7 +2671,7 @@
         "message_name": "EXTENDED_SYS_STATE",
         "msg_id_expr": "mavlink::common::msg::EXTENDED_SYS_STATE::MSG_ID",
         "dialect": "common",
-        "line": 990,
+        "line": 1063,
         "msg_id": 245
       },
       {
@@ -2655,7 +2680,7 @@
         "message_name": "BATTERY_STATUS",
         "msg_id_expr": "mavlink::common::msg::BATTERY_STATUS::MSG_ID",
         "dialect": "common",
-        "line": 1160,
+        "line": 1246,
         "msg_id": 147
       },
       {
@@ -2664,7 +2689,7 @@
         "message_name": "ESTIMATOR_STATUS",
         "msg_id_expr": "mavlink::common::msg::ESTIMATOR_STATUS::MSG_ID",
         "dialect": "common",
-        "line": 1274,
+        "line": 1374,
         "msg_id": 230
       }
     ],
@@ -2675,7 +2700,7 @@
         "message_name": "HEARTBEAT",
         "msg_id_expr": "mavlink::minimal::msg::HEARTBEAT::MSG_ID",
         "dialect": "minimal",
-        "line": 1342,
+        "line": 1442,
         "msg_id": 0
       },
       {
@@ -2684,7 +2709,7 @@
         "message_name": "REQUEST_DATA_STREAM",
         "msg_id_expr": "mavlink::common::msg::REQUEST_DATA_STREAM::MSG_ID",
         "dialect": "common",
-        "line": 1467,
+        "line": 1567,
         "msg_id": 66
       },
       {
@@ -2693,7 +2718,7 @@
         "message_name": "SET_MODE",
         "msg_id_expr": "mavlink::common::msg::SET_MODE::MSG_ID",
         "dialect": "common",
-        "line": 1555,
+        "line": 1655,
         "msg_id": 11
       },
       {
@@ -2702,7 +2727,7 @@
         "message_name": "STATUSTEXT",
         "msg_id_expr": "mavlink::common::msg::STATUSTEXT::MSG_ID",
         "dialect": "common",
-        "line": 1451,
+        "line": 1551,
         "msg_id": 253
       }
     ]
@@ -2718,7 +2743,7 @@
       {
         "name": "time_reference",
         "type_name": "sensor_msgs::msg::TimeReference",
-        "line": 297,
+        "line": 495,
         "description": "Publish FCU time reference for ntpd (SYSTEM_TIME).",
         "qos": {
           "kind": "named",
@@ -2729,7 +2754,7 @@
       {
         "name": "timesync_status",
         "type_name": "mavros_msgs::msg::TimesyncStatus",
-        "line": 301,
+        "line": 499,
         "description": "Publish timesync status (TIMESYNC).",
         "qos": {
           "kind": "named",
@@ -2745,86 +2770,93 @@
       {
         "name": "time_ref_source",
         "type_name": "string",
-        "line": 170,
+        "line": 325,
         "default_value": "\"fcu\"",
         "description": "Source name reported in the time_reference topic."
       },
       {
         "name": "timesync_mode",
         "type_name": "string",
-        "line": 176,
+        "line": 331,
         "default_value": "\"MAVLINK\"",
         "description": "Timesync mode: MAVLINK, PASSTHROUGH, NONE or ONBOARD."
       },
       {
         "name": "system_time_rate",
         "type_name": "double",
-        "line": 184,
+        "line": 351,
         "default_value": "0.0",
         "description": "Rate (Hz) at which SYSTEM_TIME is sent to the FCU; 0 disables it."
       },
       {
         "name": "timesync_rate",
         "type_name": "double",
-        "line": 204,
+        "line": 371,
         "default_value": "0.0",
         "description": "Rate (Hz) at which TIMESYNC packets are exchanged; 0 disables it."
       },
       {
         "name": "timesync_alpha_initial",
         "type_name": "double",
-        "line": 236,
+        "line": 406,
         "default_value": "0.05",
         "description": "Filter gains  Alpha : Used to smooth the overall clock offset estimate. Smaller values will lead to a smoother estimate, but track time drift more slowly, introducing a bias in the estimate. Larger values will cause low-amplitude oscillations.  Beta : Used to smooth the clock skew estimate. Smaller values will lead to a tighter estimation of the skew (derivative), but will negatively affect how fast the filter reacts to clock skewing (e.g cause by temperature changes to the oscillator). Larger values will cause large-amplitude oscillations."
       },
       {
         "name": "timesync_beta_initial",
         "type_name": "double",
-        "line": 241,
+        "line": 412,
         "default_value": "0.05"
       },
       {
         "name": "timesync_alpha_final",
         "type_name": "double",
-        "line": 246,
+        "line": 418,
         "default_value": "0.003"
       },
       {
         "name": "timesync_beta_final",
         "type_name": "double",
-        "line": 251,
+        "line": 424,
         "default_value": "0.003"
       },
       {
         "name": "convergence_window",
         "type_name": "integer",
-        "line": 263,
+        "line": 437,
         "default_value": "500",
-        "description": "Filter gain scheduling  The filter interpolates between the initial and final gains while the number of exchanged timesync packets is less than convergence_window. A lower value will allow the timesync to converge faster, but with potentially less accurate initial offset and skew estimates."
+        "description": "Filter gain scheduling  The filter interpolates between the initial and final gains while the number of exchanged timesync packets is less than convergence_window. A lower value will allow the timesync to converge faster, but with potentially less accurate initial offset and skew estimates. It is at least 1."
+      },
+      {
+        "name": "timesync_min_reply_ratio",
+        "type_name": "double",
+        "line": 453,
+        "default_value": "0.0",
+        "description": "Reply loss  Fewer replies per request than timesync_min_reply_ratio (0 to 1) in the diagnostic's window, allowing one reply still in flight, is a warning (\"Too few replies\"); 0 disables the check. The estimate models clock skew, so it tolerates loss, but converges and tracks drift more slowly with fewer samples."
       },
       {
         "name": "max_rtt_sample",
         "type_name": "integer",
-        "line": 277,
+        "line": 471,
         "default_value": "10",
         "description": "Outlier rejection and filter reset  Samples with round-trip time higher than max_rtt_sample are not used to update the filter. More than max_consecutive_high_rtt number of such events in a row will throw a warning but not reset the filter. Samples whose calculated clock offset is more than max_deviation_sample off from the current estimate are not used to update the filter. More than max_consecutive_high_deviation number of such events in a row will reset the filter. This usually happens only due to a time jump on the remote system."
       },
       {
         "name": "max_deviation_sample",
         "type_name": "integer",
-        "line": 281,
+        "line": 476,
         "default_value": "10"
       },
       {
         "name": "max_consecutive_high_rtt",
         "type_name": "integer",
-        "line": 285,
+        "line": 481,
         "default_value": "10"
       },
       {
         "name": "max_consecutive_high_deviation",
         "type_name": "integer",
-        "line": 289,
+        "line": 486,
         "default_value": "10"
       }
     ],
@@ -2835,7 +2867,7 @@
         "message_name": "SYSTEM_TIME",
         "msg_id_expr": "mavlink::common::msg::SYSTEM_TIME::MSG_ID",
         "dialect": "common",
-        "line": 357,
+        "line": 583,
         "msg_id": 2
       },
       {
@@ -2844,7 +2876,7 @@
         "message_name": "TIMESYNC",
         "msg_id_expr": "mavlink::common::msg::TIMESYNC::MSG_ID",
         "dialect": "common",
-        "line": 381,
+        "line": 607,
         "msg_id": 111
       }
     ],
@@ -2855,7 +2887,7 @@
         "message_name": "SYSTEM_TIME",
         "msg_id_expr": "mavlink::common::msg::SYSTEM_TIME::MSG_ID",
         "dialect": "common",
-        "line": 434,
+        "line": 661,
         "msg_id": 2
       },
       {
@@ -2864,7 +2896,7 @@
         "message_name": "TIMESYNC",
         "msg_id_expr": "mavlink::common::msg::TIMESYNC::MSG_ID",
         "dialect": "common",
-        "line": 467,
+        "line": 696,
         "msg_id": 111
       }
     ]
@@ -2880,7 +2912,7 @@
       {
         "name": "~/waypoints",
         "type_name": "mavros_msgs::msg::WaypointList",
-        "line": 86,
+        "line": 87,
         "description": "The current mission waypoint list.",
         "qos": {
           "kind": "named",
@@ -2891,8 +2923,19 @@
       {
         "name": "~/reached",
         "type_name": "mavros_msgs::msg::WaypointReached",
-        "line": 89,
+        "line": 90,
         "description": "Notifies when a mission waypoint is reached.",
+        "qos": {
+          "kind": "named",
+          "name": "LatchedStateQoS",
+          "var": "wp_qos"
+        }
+      },
+      {
+        "name": "~/state",
+        "type_name": "mavros_msgs::msg::MissionState",
+        "line": 93,
+        "description": "Mission execution state (MISSION_CURRENT mission_state / mission_mode).",
         "qos": {
           "kind": "named",
           "name": "LatchedStateQoS",
@@ -2905,7 +2948,7 @@
       {
         "name": "~/pull",
         "type_name": "mavros_msgs::srv::WaypointPull",
-        "line": 100,
+        "line": 104,
         "description": "Pull the mission from the FCU (MISSION_REQUEST_LIST).",
         "qos": {
           "kind": "named",
@@ -2916,7 +2959,7 @@
       {
         "name": "~/push",
         "type_name": "mavros_msgs::srv::WaypointPush",
-        "line": 106,
+        "line": 110,
         "description": "Push a mission to the FCU (full or partial).",
         "qos": {
           "kind": "named",
@@ -2927,7 +2970,7 @@
       {
         "name": "~/clear",
         "type_name": "mavros_msgs::srv::WaypointClear",
-        "line": 112,
+        "line": 116,
         "description": "Clear the mission on the FCU (MISSION_CLEAR_ALL).",
         "qos": {
           "kind": "named",
@@ -2938,7 +2981,7 @@
       {
         "name": "~/set_current",
         "type_name": "mavros_msgs::srv::WaypointSetCurrent",
-        "line": 117,
+        "line": 121,
         "description": "Set the active/current mission waypoint.",
         "qos": {
           "kind": "named",
@@ -2952,21 +2995,21 @@
       {
         "name": "pull_after_gcs",
         "type_name": "bool",
-        "line": 51,
+        "line": 52,
         "default_value": "true",
         "description": "Re-pull the mission automatically after a GCS pushes it."
       },
       {
         "name": "use_mission_item_int",
         "type_name": "bool",
-        "line": 57,
+        "line": 58,
         "default_value": "true",
         "description": "Use MISSION_ITEM_INT instead of MISSION_ITEM when supported."
       },
       {
         "name": "enable_partial_push",
         "type_name": "integer",
-        "line": 63,
+        "line": 64,
         "default_value": "2",
         "description": "Enable partial mission push (0/off, 1/on, 2/auto-detect)."
       }
@@ -3052,7 +3095,7 @@
         "message_name": "MISSION_ACK",
         "msg_id_expr": "mavlink::common::msg::MISSION_ACK::MSG_ID",
         "dialect": "common",
-        "line": 604,
+        "line": 611,
         "msg_id": 47
       },
       {
@@ -3061,7 +3104,7 @@
         "message_name": "MISSION_CLEAR_ALL",
         "msg_id_expr": "mavlink::common::msg::MISSION_CLEAR_ALL::MSG_ID",
         "dialect": "common",
-        "line": 592,
+        "line": 599,
         "msg_id": 45
       },
       {
@@ -3070,7 +3113,7 @@
         "message_name": "MISSION_COUNT",
         "msg_id_expr": "mavlink::common::msg::MISSION_COUNT::MSG_ID",
         "dialect": "common",
-        "line": 566,
+        "line": 573,
         "msg_id": 44
       },
       {
@@ -3097,7 +3140,7 @@
         "message_name": "MISSION_REQUEST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST::MSG_ID",
         "dialect": "common",
-        "line": 519,
+        "line": 526,
         "msg_id": 40
       },
       {
@@ -3106,7 +3149,7 @@
         "message_name": "MISSION_REQUEST_INT",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_INT::MSG_ID",
         "dialect": "common",
-        "line": 531,
+        "line": 538,
         "msg_id": 51
       },
       {
@@ -3115,7 +3158,7 @@
         "message_name": "MISSION_REQUEST_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_REQUEST_LIST::MSG_ID",
         "dialect": "common",
-        "line": 554,
+        "line": 561,
         "msg_id": 43
       },
       {
@@ -3124,7 +3167,7 @@
         "message_name": "MISSION_SET_CURRENT",
         "msg_id_expr": "mavlink::common::msg::MISSION_SET_CURRENT::MSG_ID",
         "dialect": "common",
-        "line": 543,
+        "line": 550,
         "msg_id": 41
       },
       {
@@ -3133,7 +3176,7 @@
         "message_name": "MISSION_WRITE_PARTIAL_LIST",
         "msg_id_expr": "mavlink::common::msg::MISSION_WRITE_PARTIAL_LIST::MSG_ID",
         "dialect": "common",
-        "line": 581,
+        "line": 588,
         "msg_id": 38
       }
     ]
