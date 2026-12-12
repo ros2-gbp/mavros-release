@@ -16,6 +16,7 @@
  * @{
  */
 
+#include <cmath>
 #include <memory>
 #include <tf2_eigen/tf2_eigen.hpp>
 
@@ -67,6 +68,7 @@ public:
       "cmd/command", services_qos, cmd_cg);
 
     //! Publish home position (HOME_POSITION).
+    //! The local position, orientation and approach are in the UAS map frame.
     hp_pub = node->create_publisher<mavros_msgs::msg::HomePosition>(
       "~/home", state_qos, mavros::NonIntraProcessPublisherOptions());
     //! Set home position (SET_HOME_POSITION).
@@ -162,6 +164,7 @@ private:
         home_position.approach_y, home_position.approach_z));
 
     hp.header.stamp = uas->synchronise_stamp(home_position.time_usec);
+    hp.header.frame_id = uas->get_map_frame_id();
     hp.geo.latitude = home_position.latitude / 1E7;     // deg
     hp.geo.longitude = home_position.longitude / 1E7;   // deg
     hp.geo.altitude = home_position.altitude / 1E3 +
@@ -197,7 +200,9 @@ private:
     ftf::quaternion_to_mavlink(q, hp.q);
 
     hp.time_usec = get_time_usec(req->header.stamp);
-    hp.altitude = req->geo.altitude * 1e3 + uas->data.ellipsoid_to_geoid_height(req->geo);
+    // GeoPoint.altitude is WGS84; SET_HOME_POSITION.altitude is MSL in mm.
+    hp.altitude = static_cast<int32_t>(
+      std::lround((req->geo.altitude + uas->data.ellipsoid_to_geoid_height(req->geo)) * 1e3));
     // [[[cog:
     // for f, m in (('latitude', '1e7'), ('longitude', '1e7')):
     //     cog.outl(f"hp.{f} = req->geo.{f} * {m};")
