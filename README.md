@@ -1,3 +1,33 @@
+## mavros (kilted) - 2.18.0-1
+
+The packages in the `mavros` repository were released into the `kilted` distro by running `/usr/bin/bloom-release -r kilted mavros` on `Sat, 12 Dec 2026 11:36:51 -0000`
+
+These packages were released:
+- `libmavconn`
+- `mavros`
+- `mavros_examples`
+- `mavros_extras`
+- `mavros_msgs`
+- `mavros_px4_events`
+- `test_mavros`
+
+Version of package(s) in repository `mavros`:
+
+- upstream repository: https://github.com/mavlink/mavros.git
+- release repository: https://github.com/ros2-gbp/mavros-release.git
+- rosdistro version: `2.17.0-1`
+- old version: `2.17.0-1`
+- new version: `2.18.0-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## mavros (jazzy) - 2.18.0-1
 
 The packages in the `mavros` repository were released into the `jazzy` distro by running `/usr/bin/bloom-release -r jazzy mavros` on `Sat, 12 Dec 2026 11:22:58 -0000`
