@@ -72,6 +72,7 @@ private:
 
     auto twist_cov = geometry_msgs::msg::TwistWithCovarianceStamped();
     twist_cov.header.stamp = node->now();
+    twist_cov.header.frame_id = uas->get_map_frame_id();
     twist_cov.twist.twist.linear.x = speed * std::sin(course);  // E
     twist_cov.twist.twist.linear.y = speed * std::cos(course);  // N
     twist_cov.twist.twist.linear.z = -wind.speed_z;             // D -> U
@@ -79,7 +80,6 @@ private:
     // covariance matrix unknown in APM msg
     ftf::EigenMapCovariance6d cov_map(twist_cov.twist.covariance.data());
     cov_map.setZero();
-    cov_map(0, 0) = -1.0;
 
     wind_pub->publish(twist_cov);
   }
@@ -93,6 +93,7 @@ private:
   {
     auto twist_cov = geometry_msgs::msg::TwistWithCovarianceStamped();
     twist_cov.header.stamp = uas->synchronise_stamp(wind.time_usec);
+    twist_cov.header.frame_id = uas->get_map_frame_id();
 
     tf2::toMsg(
       ftf::transform_frame_ned_enu(Eigen::Vector3d(wind.wind_x, wind.wind_y, wind.wind_z)),
