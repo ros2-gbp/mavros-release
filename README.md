@@ -1,114 +1,121 @@
-# MAVROS
+# mavros_px4_events
 
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/mavlink/mavros)](https://github.com/mavlink/mavros/releases) [![Documentation](https://readthedocs.org/projects/mavros/badge/?version=latest)](https://mavros.readthedocs.io/en/latest/) [![CI](https://github.com/mavlink/mavros/actions/workflows/main.yml/badge.svg)](https://github.com/mavlink/mavros/actions/workflows/main.yml)
+Optional PX4 EVENT decoding for MAVROS. The `px4_events` plugin translates
+firmware event IDs and arguments into readable log messages using libevents.
 
-**A MAVLink-to-ROS 2 bridge for drones.**
+Core `sys_status` still publishes raw `status_event` messages and logs raw EVENT
+messages. This plugin adds decoded logging; it does not replace that publication
+or suppress the raw logs. Unknown events remain visible through core logging.
 
-MAVROS turns a MAVLink autopilot (PX4, ArduPilot, Flix, …) into a set of familiar
-ROS 2 topics, services and parameters, so you can program a drone in ROS the
-same way you would program any other robot — no need to speak MAVLink.
+## Build and load
 
----
+From a ROS workspace containing this repository, initialize the pinned libevents
+submodule before building. libevents is built from the submodule under
+`vendor/libevents`; XZ decompression uses system liblzma (`liblzma-dev`).
 
-## What is it?
-
-MAVLink is the wire protocol most flight controllers speak. ROS 2 is a
-robotics framework for building software. MAVROS is the glue between them:
-
-```mermaid
-flowchart LR
-    subgraph FCU["Flight controller"]
-        AP[PX4 / ArduPilot]
-    end
-    subgraph MAV["MAVROS node"]
-        BR[bridge / plugins]
-    end
-    subgraph APP["Your ROS 2 app"]
-        N1[telemetry nodes]
-        N2[command nodes]
-        N3[mission / GCS nodes]
-    end
-    AP -- MAVLink (UDP/TCP/serial) --> BR
-    BR -- ROS 2 topics / services / params --> N1
-    BR --> N2
-    BR --> N3
+```sh
+cd /ws/src/mavros
+git submodule update --init --recursive mavros_px4_events/vendor/libevents
+source /opt/ros/<distro>/setup.bash
+cd /ws
+colcon build --packages-up-to mavros_px4_events
+source install/setup.bash
 ```
 
-It does the boring, low-level work for you:
+If the submodule is missing, configuration prints a warning and skips building
+and registering the optional plugin and its tests. Other workspace packages can
+still build. CMake does not download libevents. After initializing a previously
+missing submodule, rerun configuration to enable decoding:
 
-- **Telemetry out** — autopilot state, IMU, GPS, attitude, battery, and more
-  arrive as standard ROS 2 `sensor_msgs`/`mavros_msgs` topics.
-- **Commanding in** — arm/disarm, takeoff, land, set mode, upload missions and
-  geofences through familiar ROS 2 services.
-- **Routing** — MAVROS can proxy between a ground station, the FCU and multiple
-  ROS processes over a single link.
-
-## Why MAVROS?
-
-- **Tested** against PX4 and ArduPilot, including SITL simulation.
-- **Extensible** — a plugin architecture translates each MAVLink message; add
-  behaviour without touching the core.
-- **ROS 2 native** — supports Humble and newer ROS 2 releases.
-- **Flexible transport** — USB/serial, UDP, TCP, or a shared UAS bus.
-
-## Quick start
-
-Install the package and its mandatory GeographicLib datasets:
-
-```shell
-sudo apt install ros-${ROS_DISTRO}-mavros
-sudo ros2 run mavros install_geographiclib_datasets.sh
+```sh
+cd /ws
+colcon build --packages-up-to mavros_px4_events --cmake-force-configure
 ```
 
-Launch the bridge against a flight controller (or a simulated one):
+Source archives without submodule content also skip the plugin. To build it, use
+a recursive Git checkout or a source archive that includes libevents. When testing
+the skipped path, use fresh build/install directories to avoid loading a plugin
+left over from an earlier build.
 
-```shell
-ros2 launch mavros node.launch \
-  fcu_url:=udp://:14540@
+MAVROS discovers the installed plugin through pluginlib. If you use a plugin
+allowlist, add `px4_events` to it. Automatic mode also needs `command` and `ftp`;
+keep `sys_status` enabled for normal connection tracking and raw event output.
+An empty allowlist permits all installed plugins, unless denied explicitly.
+
+Start MAVROS with your usual FCU URL and PX4 configuration, for example:
+
+```sh
+ros2 run mavros mavros_node --ros-args \
+  --params-file "$(ros2 pkg prefix mavros)/share/mavros/launch/px4_config.yaml" \
+  -p 'fcu_url:=udp://:14540@'
 ```
 
-Then inspect the sensor stream:
+Building core or extras with (for example):
+`--packages-up-to mavros mavros_extras` also does not select this package.
 
-```shell
-ros2 topic echo /mavros/imu/data
+## Configuration
+
+Parameters belonging to the plugin: 
+| Parameter | Default | Meaning |
+|---|---|---|
+| `event_decoding_mode` | `auto` | `auto`: acquire definitions from a connected PX4 autopilot; `local`: load a local file; `disabled`: no decoding or metadata acquisition. |
+| `event_metadata_file` | `""` | Firmware-matching JSON or JSON.xz definitions; valid only in `local` mode. |
+| `event_metadata_download_delay` | `30.0` | Seconds after FCU connection before FTP downloads are allowed. Must be finite and nonnegative. Cache lookup can complete before this delay. |
+| `event_metadata_cache_enabled` | `true` | Enable persistent metadata reuse in automatic mode. |
+| `event_metadata_cache_dir` | `""` | Empty selects `$HOME/.cache/mavros/px4_events`; otherwise use this directory. |
+| `event_metadata_cache_max_bytes` | `16777216` (16 MiB) | Best-effort finalized cache size budget. Nonpositive values disable persistence with a diagnostic; automatic decoding continues. |
+
+For local mode, create a parameter file such as `/tmp/px4-events-local.yaml`:
+
+```yaml
+/**/px4_events:
+  ros__parameters:
+    event_decoding_mode: local
+    event_metadata_file: /absolute/path/to/all_events.json.xz
 ```
 
-See the [installation guide](docs/installation.md) for binary, source and
-container installs, and the [examples](docs/examples/) for task control and
-waypoint missions.
+Add `--params-file /tmp/px4-events-local.yaml` to the command above. Use event
+definitions from the exact firmware being tested. Local mode does not discover
+or download metadata and does not use the persistent cache.
 
-## Packages
+## Automatic acquisition and cache
 
-| Package | Purpose |
-|---------|---------|
-| `mavros` | Core nodes (Router, UAS) and standard plugins |
-| `mavros_extras` | Optional plugins (cameras, gimbals, terrain, …) |
-| `mavros_msgs` | ROS 2 message and service interfaces |
-| `libmavconn` | MAVLink transport library (usable outside ROS) |
-| `test_mavros` | Tests against ArduPilot SITL (not released) |
-| `mavros_examples` | Beginner-friendly ROS 2 example scripts (task control, waypoint missions, offboard) |
+Automatic mode checks for PX4, discovers COMPONENT_METADATA (with legacy
+COMPONENT_INFORMATION fallback), and acquires general metadata followed by event
+definitions through MAVROS `ftp/open`, `ftp/read`, and `ftp/close` services.
+Discovery uses `cmd/command`. These clients live in helper classes and are not
+currently included in the generated plugin reference's client list.
 
-## Documentation
+Definitions are validated before use or persistence. A complete cache hit enables
+decoding without FTP; a partial hit downloads only the missing file. Corrupt
+entries are rejected. An unwritable cache directory or failed save does not
+prevent validated definitions from being used in memory. Disconnect cancels
+acquisition and clears automatically acquired definitions; reconnect starts a
+new discovery. Local definitions remain loaded across reconnects.
 
-- [Full documentation](https://mavros.readthedocs.io/)
-- [Plugin reference — every topic/service/parameter](docs/plugins/index.md)
-- [Per-package C++/Python API](https://docs.ros.org/en/rolling/p/mavros/)
-- [Changelog](https://mavros.readthedocs.io/en/latest/changelog/)
+The cache stores validated original file bytes, keyed by metadata role, advertised
+URI and checksum. Eviction is best-effort, based on save time. In a container,
+mount the configured cache directory on persistent storage to retain entries
+across container replacement. Set `event_metadata_cache_enabled: false` to avoid
+persistent reads and writes. To clear it, stop MAVROS and remove the contents of
+the configured cache directory.
 
-## Support
+Each metadata file is limited to 1 MiB of transferred input and 8 MiB of decoded
+JSON. liblzma has a separate 128 MiB decoder memory limit: the tested PX4 metadata
+advertises a 64 MiB dictionary even though its output is much smaller. This memory
+limit is separate from the output cap. Acquisition or decoding failures leave
+core raw logging available.
 
-Ask questions (not bug reports) on:
+## Check operation
 
-- [PX4 Discuss](https://discuss.px4.io/)
-- [PX4 Slack](https://slack.px4.io/)
-- [ArduPilot Discuss](https://discuss.ardupilot.org/)
-- [DroneCode](https://t.me/DroneCode) (Telegram) - PX4 community
-- [Flix](https://t.me/opensourcequadcopter) (Telegram) - the [open source quadcopter](https://quadcopter.dev/) project
 
-## CI status
+Look for `Loaded PX4 event metadata`, followed by readable
+messages from `mavros.px4_events`. To inspect discovery, cache hits and events at
+DEBUG severity without enabling every plugin's debug logs, append:
 
-- ROS2 Humble: [![Build Status](https://build.ros2.org/job/Hdev__mavros__ubuntu_jammy_amd64/badge/icon)](https://build.ros2.org/job/Hdev__mavros__ubuntu_jammy_amd64/)
-- ROS2 Jazzy: [![Build Status](https://build.ros2.org/job/Jdev__mavros__ubuntu_noble_amd64/badge/icon)](https://build.ros2.org/job/Jdev__mavros__ubuntu_noble_amd64/)
-- ROS2 Kilted: [![Build Status](https://build.ros2.org/job/Kdev__mavros__ubuntu_noble_amd64/badge/icon)](https://build.ros2.org/job/Kdev__mavros__ubuntu_noble_amd64/)
-- ROS2 Lyrical: [![Build Status](https://build.ros2.org/job/Ldev__mavros__ubuntu_resolute_amd64/badge/icon)](https://build.ros2.org/job/Ldev__mavros__ubuntu_resolute_amd64/)
-- ROS2 Rolling: [![Build Status](https://build.ros2.org/job/Rdev__mavros__ubuntu_resolute_amd64/badge/icon)](https://build.ros2.org/job/Rdev__mavros__ubuntu_resolute_amd64/)
+```sh
+--log-level info --log-level mavros.px4_events:=debug
+```
+
+The logger prefix follows the MAVROS namespace. Decoded messages preserve event
+severity; internal summary events can therefore appear only at DEBUG level.
