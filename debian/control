@@ -1,0 +1,12 @@
+Source: ros-rolling-test-mavros
+Section: misc
+Priority: optional
+Maintainer: "Vladimir Ermakov" <vooon341@gmail.com>
+Build-Depends: debhelper (>= 9.0.0), ros-rolling-ament-cmake, ros-rolling-ament-cmake-pytest <!nocheck>, ros-rolling-ament-cmake-python, ros-rolling-ament-lint-auto <!nocheck>, ros-rolling-ament-lint-common <!nocheck>, ros-rolling-ros-workspace
+Homepage: https://mavros.readthedocs.io/
+Standards-Version: 3.9.2
+
+Package: ros-rolling-test-mavros
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-rolling-ament-index-python, ros-rolling-mavros, ros-rolling-mavros-msgs, ros-rolling-rclpy, ros-rolling-std-msgs, ros-rolling-ros-workspace
+Description: Tests of MAVROS against a real autopilot running as a simulation (SITL)
