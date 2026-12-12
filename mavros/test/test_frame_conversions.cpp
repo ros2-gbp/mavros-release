@@ -12,7 +12,9 @@
  */
 
 #include <gtest/gtest.h>
+#include <array>
 #include <cmath>
+#include <limits>
 
 #include "rclcpp/rclcpp.hpp"
 #include "mavros/frame_tf.hpp"
@@ -196,6 +198,32 @@ TEST(FRAME_TF, transform_frame__covariance3x3)
   }
 }
 
+TEST(FRAME_TF, transform_frame__covariance3x3_ignores_quaternion_norm)
+{
+  ftf::Covariance3d input = {{
+    25.0, 0.0, 0.0,
+    0.0, 16.0, 0.0,
+    0.0, 0.0, 36.0
+  }};
+
+  Eigen::Quaterniond q(Eigen::AngleAxisd(M_PI_2, Eigen::Vector3d::UnitZ()));
+  q.coeffs() *= 0.9;
+
+  // A 90 degree yaw swaps x and y; the norm must not scale the result.
+  ftf::Covariance3d expected = {{
+    16.0, 0.0, 0.0,
+    0.0, 25.0, 0.0,
+    0.0, 0.0, 36.0
+  }};
+
+  auto out = ftf::detail::transform_frame(input, q);
+
+  for (size_t idx = 0; idx < expected.size(); idx++) {
+    SCOPED_TRACE(idx);
+    EXPECT_NEAR(expected[idx], out[idx], epsilon);
+  }
+}
+
 TEST(FRAME_TF, transform_frame__covariance6x6)
 {
   ftf::Covariance6d input = {{
@@ -296,6 +324,69 @@ TEST(FRAME_TF, course_over_ground_clockwise_from_north)
     ftf::course_over_ground_cdeg(Eigen::Vector3d(-1.0, 0.0, 0.0)), 18000);
   EXPECT_EQ(
     ftf::course_over_ground_cdeg(Eigen::Vector3d(0.0, -1.0, 0.0)), 27000);
+}
+
+TEST(FRAME_TF, covariance_block)
+{
+  ftf::Covariance9d input{};
+  for (size_t idx = 0; idx < input.size(); idx++) {
+    input[idx] = static_cast<double>(idx);
+  }
+
+  // Row-major 9x9: element (row, col) is row * 9 + col.
+  const auto velocity = ftf::covariance_block(input, 3);
+  for (size_t row = 0; row < 3; row++) {
+    for (size_t col = 0; col < 3; col++) {
+      SCOPED_TRACE(row * 3 + col);
+      EXPECT_EQ(velocity[row * 3 + col], input[(row + 3) * 9 + (col + 3)]);
+    }
+  }
+
+  EXPECT_EQ(ftf::covariance_block(input, 0)[0], 0.0);
+  EXPECT_EQ(ftf::covariance_block(input, 6)[8], 80.0);
+}
+
+TEST(FRAME_TF, covariance_is_finite)
+{
+  ftf::Covariance3d cov{};
+  EXPECT_TRUE(ftf::covariance_is_finite(cov));
+
+  cov[5] = std::numeric_limits<double>::quiet_NaN();
+  EXPECT_FALSE(ftf::covariance_is_finite(cov));
+
+  cov[5] = std::numeric_limits<double>::infinity();
+  EXPECT_FALSE(ftf::covariance_is_finite(cov));
+}
+
+TEST(FRAME_TF, mavlink_to_attitude_covariance__valid)
+{
+  const std::array<float, 9> msg = {
+    0.01f, 0.004f, 0.0f, 0.004f, 0.02f, 0.005f, 0.0f, 0.005f, 0.03f};
+  const auto cov = ftf::mavlink_to_attitude_covariance(msg);
+  ASSERT_TRUE(cov.has_value());
+  for (size_t i = 0; i < msg.size(); ++i) {
+    EXPECT_FLOAT_EQ((*cov)[i], msg[i]) << "index " << i;
+  }
+}
+
+TEST(FRAME_TF, mavlink_to_attitude_covariance__unknown)
+{
+  std::array<float, 9> msg = {0.01f, 0.0f, 0.0f, 0.0f, 0.02f, 0.0f, 0.0f, 0.0f, 0.03f};
+
+  auto nan_first = msg;
+  nan_first[0] = std::numeric_limits<float>::quiet_NaN();
+  EXPECT_FALSE(ftf::mavlink_to_attitude_covariance(nan_first).has_value());
+
+  std::array<float, 9> zeros{};
+  EXPECT_FALSE(ftf::mavlink_to_attitude_covariance(zeros).has_value());
+
+  auto negative_yaw = msg;
+  negative_yaw[8] = -0.03f;
+  EXPECT_FALSE(ftf::mavlink_to_attitude_covariance(negative_yaw).has_value());
+
+  auto inf_pitch = msg;
+  inf_pitch[4] = std::numeric_limits<float>::infinity();
+  EXPECT_FALSE(ftf::mavlink_to_attitude_covariance(inf_pitch).has_value());
 }
 
 int main(int argc, char ** argv)
