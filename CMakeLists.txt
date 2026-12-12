@@ -244,6 +244,56 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 
   ament_add_pytest_test(test_srtm test/test_srtm.py)
+
+  # Plugin tests reuse the TestUAS fixture from mavros/test, so they need the
+  # mavros source tree next to this package (as in this repository).
+  set(MAVROS_TEST_HELPERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../mavros/test")
+  if(EXISTS "${MAVROS_TEST_HELPERS_DIR}/test_plugin_helpers.hpp")
+    function(mavros_extras_add_plugin_test name source)
+      ament_add_gtest(${name} ${source})
+      target_include_directories(${name} PRIVATE ${MAVROS_TEST_HELPERS_DIR})
+      target_link_libraries(${name}
+        ${geometry_msgs_TARGETS}
+        ${mavros_msgs_TARGETS}
+        ${nav_msgs_TARGETS}
+        ${sensor_msgs_TARGETS}
+        ${std_msgs_TARGETS}
+        diagnostic_updater::diagnostic_updater
+        message_filters::message_filters
+        pluginlib::pluginlib
+        rclcpp::rclcpp
+        rcpputils::rcpputils
+        tf2_eigen::tf2_eigen
+        tf2_ros::tf2_ros
+        ${mavros_LIBRARIES}
+        ${libmavconn_LIBRARIES}
+        ${GeographicLib_LIBRARIES}
+      )
+    endfunction()
+
+    mavros_extras_add_plugin_test(mavros-extras-plugin-wheel-odometry
+      test/test_wheel_odometry.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-wheel-odometry-twist
+      test/test_wheel_odometry_twist.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-rangefinder-frame
+      test/test_rangefinder_frame.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-optical-flow test/test_optical_flow.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-vision-pose
+      test/test_vision_pose_estimate.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-vision-speed
+      test/test_vision_speed_estimate.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-landing-target
+      test/test_landing_target.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-gps-rtk-timestamp
+      test/test_gps_rtk_timestamp.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-sim-state-frames
+      test/test_sim_state_frames.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-guided-target
+      test/test_guided_target.cpp)
+    mavros_extras_add_plugin_test(mavros-extras-plugin-esc-status test/test_esc_status.cpp)
+  else()
+    message(STATUS "mavros test helpers not found, skipping mavros_extras plugin tests")
+  endif()
 endif()
 
 #ament_export_dependencies(console_bridge)
