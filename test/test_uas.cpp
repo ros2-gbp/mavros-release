@@ -14,16 +14,22 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 
+#include <chrono>
 #include <functional>
 #include <limits>
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <thread>
+#include <utility>
+#include <vector>
 
 #include "rclcpp/executors.hpp"
 #include "mavconn/interface.hpp"
 #include "mavros/mavros_uas.hpp"
 #include "mavros/plugin_filter.hpp"
+#include "mavros_msgs/msg/state.hpp"
+#include "test_geoid_dataset.hpp"
 
 using ::testing::_;
 using ::testing::Return;
@@ -118,6 +124,7 @@ public:
   {
     // std::cout << "init" << std::endl;
     rclcpp::init(0, nullptr);
+    skip_without_geoid_dataset();
   }
 
   ~TestUAS()
@@ -132,6 +139,79 @@ public:
     auto uas = std::make_shared<MockUAS>("test_mavros_uas");
     uas->startup_delay_timer->cancel();
     return uas;
+  }
+
+  UAS::SharedPtr create_tf_node(bool static_only)
+  {
+    auto uas = std::make_shared<UAS>(
+      // intra-process as in mavros_node (Humble rejects it for a transient_local subscription)
+      rclcpp::NodeOptions()
+      .use_intra_process_comms(true)
+      .parameter_overrides({{"tf.static_only", static_only}}),
+      "test_mavros_uas_tf");
+    uas->startup_delay_timer->cancel();
+    return uas;
+  }
+
+  bool has_tf_listener(UAS::SharedPtr uas)
+  {
+    return uas->tf2_listener != nullptr;
+  }
+
+  struct ReceivedTf
+  {
+    bool static_frame;
+    bool dynamic_frame;
+  };
+
+  //! Publish a static map -> static_frame and a dynamic map -> dynamic_frame while spinning the
+  //! UAS node, until the expected frames reached its tf2 buffer (5 s at most). Without an expected
+  //! dynamic frame it keeps publishing for 1 s more, to give it the chance to arrive.
+  ReceivedTf receive_transforms(UAS::SharedPtr uas, bool expect_dynamic)
+  {
+    using namespace std::chrono_literals;
+    auto pub_node = std::make_shared<rclcpp::Node>("test_tf_publisher");
+#ifdef USE_OLD_TF2_ROS
+    tf2_ros::StaticTransformBroadcaster static_br(pub_node);
+    tf2_ros::TransformBroadcaster br(pub_node);
+#else
+    tf2_ros::StaticTransformBroadcaster static_br(*pub_node);
+    tf2_ros::TransformBroadcaster br(*pub_node);
+#endif
+
+    geometry_msgs::msg::TransformStamped tf;
+    tf.header.frame_id = "map";
+    tf.transform.rotation.w = 1.0;
+    tf.child_frame_id = "static_frame";
+    tf.header.stamp = pub_node->now();
+    static_br.sendTransform(tf);
+
+    rclcpp::executors::SingleThreadedExecutor exec;
+    exec.add_node(uas);
+    exec.add_node(pub_node);
+
+    ReceivedTf ret{};
+    tf.child_frame_id = "dynamic_frame";
+    auto deadline = std::chrono::steady_clock::now() + 5s;
+    bool settling = false;
+    while (std::chrono::steady_clock::now() < deadline) {
+      tf.header.stamp = pub_node->now();
+      br.sendTransform(tf);
+      exec.spin_some();
+      std::this_thread::sleep_for(10ms);
+
+      ret.static_frame = uas->tf2_buffer.canTransform("map", "static_frame", tf2::TimePointZero);
+      ret.dynamic_frame = uas->tf2_buffer.canTransform("map", "dynamic_frame", tf2::TimePointZero);
+      if (!settling && ret.static_frame && (ret.dynamic_frame || !expect_dynamic)) {
+        if (expect_dynamic) {
+          break;
+        }
+        settling = true;
+        deadline = std::chrono::steady_clock::now() + 1s;
+      }
+    }
+
+    return ret;
   }
 
   template<typename TimerT>
@@ -173,6 +253,11 @@ public:
   void plugin_route(MockUAS::SharedPtr p, const mavlink_message_t * msg, const Framing framing)
   {
     p->plugin_route(msg, framing);
+  }
+
+  void recv_message(MockUAS::SharedPtr p, mavros_msgs::msg::Mavlink::UniquePtr rmsg)
+  {
+    p->recv_message(std::move(rmsg));
   }
 
   mavlink_message_t convert_message(const mavlink::Message & msg, const uint16_t source = 0x0101)
@@ -311,6 +396,73 @@ TEST_F(TestUAS, add_plugin__route_message__filter)
   testing::Mock::VerifyAndClearExpectations(&(*plugin2));
 }
 
+// A handler that throws must not escape plugin_route (that would terminate the
+// node) and must not stop later handlers of the same message.
+TEST_F(TestUAS, route_message__handler_exception_is_contained)
+{
+  auto uas = create_node();
+  auto plugin1 = std::make_shared<MockPlugin>(uas);
+  auto subs1 = plugin1->rawsubs();
+  auto plugin2 = std::make_shared<MockPlugin>(uas);
+  auto subs2 = plugin2->rawsubs();
+
+  testing::Mock::AllowLeak(&(*uas));
+  testing::Mock::AllowLeak(&(*plugin1));
+  testing::Mock::AllowLeak(&(*plugin2));
+
+  mavlink::common::msg::STATUSTEXT stxt{};
+  auto m_stxt = convert_message(stxt, 0x0000);
+
+  EXPECT_CALL(*uas, create_plugin_instance("test1")).WillRepeatedly(Return(plugin1));
+  EXPECT_CALL(*uas, create_plugin_instance("test2")).WillRepeatedly(Return(plugin2));
+  EXPECT_CALL(*plugin1, get_subscriptions()).WillRepeatedly(Return(subs1));
+  EXPECT_CALL(*plugin2, get_subscriptions()).WillRepeatedly(Return(subs2));
+
+  add_plugin(uas, "test1");
+  add_plugin(uas, "test2");
+
+  EXPECT_CALL(*plugin1, handle_statustext_raw)
+  .WillOnce(testing::Throw(std::runtime_error("bad field")))
+  .WillOnce(testing::Throw(42));
+  EXPECT_CALL(*plugin2, handle_statustext_raw).Times(2);
+
+  EXPECT_NO_THROW(plugin_route(uas, &m_stxt, Framing::ok));
+  EXPECT_NO_THROW(plugin_route(uas, &m_stxt, Framing::ok));
+
+  testing::Mock::VerifyAndClearExpectations(&(*uas));
+  testing::Mock::VerifyAndClearExpectations(&(*plugin1));
+  testing::Mock::VerifyAndClearExpectations(&(*plugin2));
+}
+
+// A Mavlink message that cannot be converted (signature that is neither empty
+// nor a full block) is dropped without reaching any handler and without throwing.
+TEST_F(TestUAS, recv_message__malformed_is_dropped)
+{
+  auto uas = create_node();
+  auto plugin1 = std::make_shared<MockPlugin>(uas);
+  auto subs1 = plugin1->rawsubs();
+
+  testing::Mock::AllowLeak(&(*uas));
+  testing::Mock::AllowLeak(&(*plugin1));
+
+  EXPECT_CALL(*uas, create_plugin_instance("test1")).WillRepeatedly(Return(plugin1));
+  EXPECT_CALL(*plugin1, get_subscriptions()).WillRepeatedly(Return(subs1));
+
+  add_plugin(uas, "test1");
+
+  EXPECT_CALL(*plugin1, handle_statustext_raw).Times(0);
+
+  auto rmsg = std::make_unique<mavros_msgs::msg::Mavlink>();
+  rmsg->framing_status = mavros_msgs::msg::Mavlink::FRAMING_OK;
+  rmsg->msgid = mavlink::common::msg::STATUSTEXT::MSG_ID;
+  rmsg->signature.resize(5);
+
+  EXPECT_NO_THROW(recv_message(uas, std::move(rmsg)));
+
+  testing::Mock::VerifyAndClearExpectations(&(*uas));
+  testing::Mock::VerifyAndClearExpectations(&(*plugin1));
+}
+
 // UAS::is_addressed_to_us: target ids are ours or broadcast (0).
 TEST_F(TestUAS, is_addressed_to_us)
 {
@@ -384,6 +536,139 @@ TEST_F(TestUAS, synchronise_stamp_out_of_range_falls_back_to_now)
   EXPECT_NEAR(
     uas->synchronise_stamp(std::numeric_limits<uint64_t>::max()).seconds(),
     uas->now().seconds(), 1.0);
+}
+
+TEST_F(TestUAS, tf_static_only)
+{
+  auto uas = create_tf_node(true);
+  EXPECT_TRUE(uas->is_tf_static_only());
+
+  auto received = receive_transforms(uas, false);
+  EXPECT_TRUE(received.static_frame);
+  EXPECT_FALSE(received.dynamic_frame);
+  // no TransformListener, so no listener node or thread
+  EXPECT_FALSE(has_tf_listener(uas));
+}
+
+TEST_F(TestUAS, tf_static_only_receives_own_static_tf)
+{
+  using namespace std::chrono_literals;
+  auto uas = create_tf_node(true);
+  // normally sent by startup(), whose timer create_tf_node() cancels; the odometry plugin uses them
+  uas->setup_static_tf();
+
+  rclcpp::executors::SingleThreadedExecutor exec;
+  exec.add_node(uas);
+  auto received = [&uas]() {
+      return uas->tf2_buffer.canTransform("map", "map_ned", tf2::TimePointZero) &&
+             uas->tf2_buffer.canTransform("odom", "odom_ned", tf2::TimePointZero) &&
+             uas->tf2_buffer.canTransform("base_link", "base_link_frd", tf2::TimePointZero);
+    };
+  auto deadline = std::chrono::steady_clock::now() + 5s;
+  while (!received() && std::chrono::steady_clock::now() < deadline) {
+    exec.spin_some();
+    std::this_thread::sleep_for(10ms);
+  }
+  EXPECT_TRUE(received());
+}
+
+TEST_F(TestUAS, tf_default_listens_to_tf)
+{
+  auto uas = create_tf_node(false);
+  EXPECT_FALSE(uas->is_tf_static_only());
+
+  auto received = receive_transforms(uas, true);
+  EXPECT_TRUE(received.static_frame);
+  EXPECT_TRUE(received.dynamic_frame);
+  EXPECT_TRUE(has_tf_listener(uas));
+}
+
+TEST_F(TestUAS, px4_mode_strings)
+{
+  auto uas = create_node();
+  testing::Mock::AllowLeak(&(*uas));
+
+  uas->update_heartbeat(
+    utils::enum_value(MAV_TYPE::QUADROTOR), utils::enum_value(MAV_AUTOPILOT::PX4),
+    utils::enum_value(MAV_MODE_FLAG::CUSTOM_MODE_ENABLED));
+
+  // PX4 custom_mode layout (src/modules/commander/px4_custom_mode.h):
+  // main_mode in bits 16-23, sub_mode in bits 24-31.
+  auto px4_mode = [](uint32_t main_mode, uint32_t sub_mode) -> uint32_t {
+      return (main_mode << 16) | (sub_mode << 24);
+    };
+
+  using State = mavros_msgs::msg::State;
+
+  // Modes that can also be set by name.
+  const std::vector<std::pair<uint32_t, std::string>> modes{
+    {px4_mode(1, 0), "MANUAL"},
+    {px4_mode(2, 0), "ALTCTL"},
+    {px4_mode(3, 0), "POSCTL"},
+    {px4_mode(3, 2), State::MODE_PX4_POSITION_SLOW},
+    {px4_mode(4, 1), "AUTO.READY"},
+    {px4_mode(4, 2), "AUTO.TAKEOFF"},
+    {px4_mode(4, 3), "AUTO.LOITER"},
+    {px4_mode(4, 4), "AUTO.MISSION"},
+    {px4_mode(4, 5), "AUTO.RTL"},
+    {px4_mode(4, 6), "AUTO.LAND"},
+    {px4_mode(4, 7), "AUTO.RTGS"},
+    {px4_mode(4, 8), "AUTO.FOLLOW_TARGET"},
+    {px4_mode(4, 9), "AUTO.PRECLAND"},
+    {px4_mode(4, 11), State::MODE_PX4_EXTERNAL1},
+    {px4_mode(4, 12), State::MODE_PX4_EXTERNAL2},
+    {px4_mode(4, 13), State::MODE_PX4_EXTERNAL3},
+    {px4_mode(4, 14), State::MODE_PX4_EXTERNAL4},
+    {px4_mode(4, 15), State::MODE_PX4_EXTERNAL5},
+    {px4_mode(4, 16), State::MODE_PX4_EXTERNAL6},
+    {px4_mode(4, 17), State::MODE_PX4_EXTERNAL7},
+    {px4_mode(4, 18), State::MODE_PX4_EXTERNAL8},
+    {px4_mode(4, 19), State::MODE_PX4_GUIDED_COURSE},
+    {px4_mode(5, 0), "ACRO"},
+    {px4_mode(6, 0), "OFFBOARD"},
+    {px4_mode(7, 0), "STABILIZED"},
+    {px4_mode(8, 0), "RATTITUDE"},
+    {px4_mode(11, 0), State::MODE_PX4_ALTITUDE_CRUISE},
+    {px4_mode(12, 0), State::MODE_PX4_MANUAL_PARKING},
+  };
+
+  const uint8_t base_mode = utils::enum_value(MAV_MODE_FLAG::CUSTOM_MODE_ENABLED);
+  for (const auto & mode : modes) {
+    EXPECT_EQ(uas->str_mode_v10(base_mode, mode.first), mode.second);
+
+    uint32_t custom_mode = 0;
+    EXPECT_TRUE(uas->cmode_from_str(mode.second, custom_mode)) << mode.second;
+    EXPECT_EQ(custom_mode, mode.first) << mode.second;
+  }
+
+  // Modes that PX4 reports but does not accept in a set mode command.
+  const std::vector<std::pair<uint32_t, std::string>> report_only_modes{
+    {px4_mode(3, 1), State::MODE_PX4_ORBIT},
+    {px4_mode(4, 10), State::MODE_PX4_VTOL_TAKEOFF},
+    {px4_mode(4, 20), State::MODE_PX4_DESCEND},
+    {px4_mode(10, 0), State::MODE_PX4_TERMINATION},
+  };
+
+  for (const auto & mode : report_only_modes) {
+    EXPECT_EQ(uas->str_mode_v10(base_mode, mode.first), mode.second);
+
+    uint32_t custom_mode = 0;
+    EXPECT_FALSE(uas->cmode_from_str(mode.second, custom_mode)) << mode.second;
+  }
+
+  // Unknown sub modes fall back to the main mode name, if it has one.
+  const std::vector<std::pair<uint32_t, std::string>> unknown_modes{
+    {px4_mode(2, 1), "ALTCTL"},
+    {px4_mode(3, 3), "POSCTL"},
+    {px4_mode(3, 0) | 0x1234, "POSCTL"},  // reserved bits are ignored
+    {px4_mode(4, 21), "CMODE(" + std::to_string(px4_mode(4, 21)) + ")"},
+    {px4_mode(4, 0), "CMODE(" + std::to_string(px4_mode(4, 0)) + ")"},
+    {px4_mode(13, 0), "CMODE(" + std::to_string(px4_mode(13, 0)) + ")"},
+  };
+
+  for (const auto & mode : unknown_modes) {
+    EXPECT_EQ(uas->str_mode_v10(base_mode, mode.first), mode.second);
+  }
 }
 
 }  // namespace uas
