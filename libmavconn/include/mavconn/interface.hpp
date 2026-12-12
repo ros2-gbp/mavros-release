@@ -67,6 +67,37 @@ enum class Protocol : uint8_t
 };
 
 /**
+ * @brief Identifies one remote party of a link.
+ *
+ * A link may talk to several peers: a TCP server to every accepted client, a
+ * UDP socket to every remote address. Links with a single remote (serial, TCP
+ * client) only use PEER_ANY.
+ *
+ * Ids are unique within a link while the peer exists.
+ */
+using PeerId = uint16_t;
+
+/**
+ * As a source: the link itself, or a sender that is not a peer (yet).
+ * As a destination: every peer of the link.
+ */
+static constexpr PeerId PEER_ANY = 0;
+
+enum class PeerEvent : uint8_t
+{
+  opened = 0,   //!< peer appeared: client accepted, remote learned, link connected
+  closed = 1,   //!< peer is gone, its id will not be used any more
+};
+
+//! Description of a peer, for diagnostics.
+struct PeerInfo
+{
+  PeerId id;
+  std::string address;
+  bool fixed;       //!< configured or tied to a connection, cannot be dropped
+};
+
+/**
  * @brief Common exception for communication error
  */
 class DeviceError : public std::runtime_error
@@ -117,6 +148,9 @@ public:
   using ReceivedCb = std::function<void (const mavlink::mavlink_message_t * message,
       const Framing framing)>;
   using ClosedCb = std::function<void (void)>;
+  using PeerReceivedCb = std::function<void (PeerId peer,
+      const mavlink::mavlink_message_t * message, const Framing framing)>;
+  using PeerEventCb = std::function<void (PeerId peer, PeerEvent event)>;
   using Ptr = std::shared_ptr<MAVConnInterface>;
   using ConstPtr = std::shared_ptr<MAVConnInterface const>;
   using WeakPtr = std::weak_ptr<MAVConnInterface>;
@@ -127,6 +161,7 @@ public:
     size_t rx_total_bytes;     //!< total bytes received
     float tx_speed;            //!< current transfer speed [B/s]
     float rx_speed;            //!< current receive speed [B/s]
+    size_t tx_dropped_msgs;    //!< messages dropped from a full Tx queue
   };
 
   /**
@@ -154,7 +189,7 @@ public:
    *
    * @note Does not do finalization!
    *
-   * @throws std::length_error  On exceeding Tx queue limit (MAX_TXQ_SIZE)
+   * A full Tx queue (MAX_TXQ_SIZE) drops the oldest message waiting, see IOStat.
    * @param[in] *message  not changed
    */
   virtual void send_message(const mavlink::mavlink_message_t * message) = 0;
@@ -165,7 +200,7 @@ public:
    * Does serialization inside.
    * System and Component ID = from this object.
    *
-   * @throws std::length_error  On exceeding Tx queue limit (MAX_TXQ_SIZE)
+   * A full Tx queue (MAX_TXQ_SIZE) drops the oldest message waiting, see IOStat.
    * @param[in] &message  not changed
    */
   virtual void send_message(const mavlink::Message & message)
@@ -180,15 +215,45 @@ public:
    * System ID = from this object.
    * Component ID passed by argument.
    *
-   * @throws std::length_error  On exceeding Tx queue limit (MAX_TXQ_SIZE)
+   * A full Tx queue (MAX_TXQ_SIZE) drops the oldest message waiting, see IOStat.
    * @param[in] &message  not changed
    * @param[in] src_compid  sets the component ID of the message source
    */
   virtual void send_message(const mavlink::Message & message, const uint8_t src_compid) = 0;
 
   /**
+   * @brief Send message (mavlink_message_t) to one peer of the link
+   *
+   * PEER_ANY sends to every peer, the same as send_message(). A message for
+   * a peer that does not exist (any more) is dropped.
+   *
+   * A full Tx queue (MAX_TXQ_SIZE) drops the oldest message waiting, see IOStat.
+   */
+  virtual void send_message_to(PeerId peer, const mavlink::mavlink_message_t * message)
+  {
+    (void)peer;
+    send_message(message);
+  }
+
+  /**
+   * @brief Forget a peer that was learned from incoming traffic.
+   *
+   * No effect on fixed peers. The peer is added again when it sends.
+   */
+  virtual void drop_peer(PeerId peer)
+  {
+    (void)peer;
+  }
+
+  //! Peers the link currently has.
+  [[nodiscard]] virtual std::vector<PeerInfo> get_peers()
+  {
+    return {};
+  }
+
+  /**
    * @brief Send raw bytes (for some quirks)
-   * @throws std::length_error  On exceeding Tx queue limit (MAX_TXQ_SIZE)
+   * A full Tx queue (MAX_TXQ_SIZE) drops the oldest message waiting, see IOStat.
    */
   virtual void send_bytes(const uint8_t * bytes, size_t length) = 0;
 
@@ -215,14 +280,35 @@ public:
    */
   void send_message_ignore_drop(const mavlink::Message & message, const uint8_t src_compid);
 
+  /**
+   * @brief Send message to a peer and ignore possible drop due to Tx queue limit
+   */
+  void send_message_to_ignore_drop(PeerId peer, const mavlink::mavlink_message_t * message);
+
   //! Message receive callback
   ReceivedCb message_received_cb;
   //! Port closed notification callback
   ClosedCb port_closed_cb;
+  /**
+   * Message receive callback that also tells the peer. Called in addition to
+   * message_received_cb. Set it before connect().
+   */
+  PeerReceivedCb peer_message_received_cb;
+  /**
+   * Peer appeared / gone notification. A peer is opened before its first
+   * message is delivered. Set it before connect().
+   */
+  PeerEventCb peer_event_cb;
 
   [[nodiscard]] virtual mavlink::mavlink_status_t get_status();
   [[nodiscard]] virtual IOStat get_iostat();
+  //! Link is in use: opened and not closed. It may be (re)connecting.
   [[nodiscard]] virtual bool is_open() = 0;
+  //! Link can pass data right now.
+  [[nodiscard]] virtual bool is_connected()
+  {
+    return is_open();
+  }
 
   [[nodiscard]] inline uint8_t get_system_id()
   {
@@ -280,6 +366,8 @@ public:
    * - udp://
    * - tcp://
    * - tcp-l://
+   * - ws://, wss:// (WebSocket client, plain and TLS)
+   * - ws-l://, wss-l:// (WebSocket server, plain and TLS)
    *
    * Please see user's documentation for details.
    *
@@ -319,7 +407,7 @@ protected:
 
   //! Maximum mavlink packet size + some extra bytes for padding.
   static constexpr size_t MAX_PACKET_SIZE = MAVLINK_MAX_PACKET_LEN + 16;
-  //! Maximum count of transmission buffers.
+  //! Maximum count of messages waiting to be sent. The oldest is dropped for a new one.
   static constexpr size_t MAX_TXQ_SIZE = 1000;
 
   //! This map merge all dialect mavlink_msg_entry_t structs. Needed for packet parser.
@@ -343,8 +431,50 @@ protected:
    */
   void parse_buffer(const char * pfx, uint8_t * buf, const size_t bufsize, size_t bytes_received);
 
+  /**
+   * @brief Receive parser state of one byte stream.
+   *
+   * A link that receives from several peers (UDP) keeps one per peer, so that
+   * a partial or malformed frame from one cannot corrupt frames of another.
+   */
+  struct RxParser
+  {
+    mavlink::mavlink_status_t status {};
+    mavlink::mavlink_message_t buffer {};
+  };
+
+  /**
+   * Called on the first valid frame of a buffer. May change the peer that
+   * frame and the following ones are attributed to; return false to stop
+   * parsing the buffer.
+   */
+  using FirstValidCb = std::function<bool (PeerId & peer)>;
+
+  /**
+   * Parse buffer with an externally kept parser state and emit message_received.
+   *
+   * @param[in] peer            peer the messages are attributed to
+   * @param[in] on_first_valid  if set, called once for the first frame that
+   *                            parses as Framing::ok, before it is emitted.
+   *                            Returning false drops that frame and the rest
+   *                            of the buffer.
+   *
+   * Does not account the bytes in iostat, the caller does.
+   */
+  void parse_buffer(
+    RxParser & parser, PeerId peer, const char * pfx, const uint8_t * buf,
+    size_t bytes_received, const FirstValidCb & on_first_valid = FirstValidCb());
+
+  //! Forget a partially received frame, e.g. after a reconnect.
+  void reset_rx_parser();
+
+  void emit_message(PeerId peer, const mavlink::mavlink_message_t * message, Framing framing);
+  void emit_peer_event(PeerId peer, PeerEvent event);
+
   void iostat_tx_add(size_t bytes);
   void iostat_rx_add(size_t bytes);
+  //! Account a message dropped from a full Tx queue. Logs, but not each one.
+  void iostat_tx_dropped(const char * pfx);
 
   void log_recv(const char * pfx, mavlink::mavlink_message_t & msg, Framing framing);
   void log_send(const char * pfx, const mavlink::mavlink_message_t * msg);
@@ -367,6 +497,7 @@ private:
   bool signing_enabled;
 
   std::atomic<size_t> tx_total_bytes, rx_total_bytes;
+  std::atomic<size_t> tx_dropped_msgs;
   std::mutex iostat_mutex;
   size_t last_tx_total_bytes, last_rx_total_bytes;
   std::chrono::time_point<steady_clock> last_iostat;
