@@ -1,0 +1,12 @@
+Source: ros-humble-mavros-px4-events
+Section: misc
+Priority: optional
+Maintainer: "Vladimir Ermakov" <vooon341@gmail.com>
+Build-Depends: debhelper (>= 9.0.0), libgeographic-dev, liblzma-dev, ros-humble-ament-cmake, ros-humble-ament-cmake-gtest <!nocheck>, ros-humble-ament-lint-auto <!nocheck>, ros-humble-ament-lint-common <!nocheck>, ros-humble-diagnostic-updater, ros-humble-geometry-msgs, ros-humble-libmavconn, ros-humble-mavlink, ros-humble-mavros, ros-humble-mavros-msgs, ros-humble-pluginlib, ros-humble-rcl-interfaces, ros-humble-rclcpp, ros-humble-rcpputils, ros-humble-sensor-msgs, ros-humble-tf2-eigen, ros-humble-tf2-ros, ros-humble-ros-workspace
+Homepage: https://index.ros.org/p/mavros_px4_events/#humble
+Standards-Version: 3.9.2
+
+Package: ros-humble-mavros-px4-events
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgeographic-dev, liblzma-dev, ros-humble-diagnostic-updater, ros-humble-geometry-msgs, ros-humble-libmavconn, ros-humble-mavlink, ros-humble-mavros, ros-humble-mavros-msgs, ros-humble-pluginlib, ros-humble-rcl-interfaces, ros-humble-rclcpp, ros-humble-rcpputils, ros-humble-sensor-msgs, ros-humble-tf2-eigen, ros-humble-tf2-ros, ros-humble-ros-workspace
+Description: Optional PX4 event decoding plugin for MAVROS.
