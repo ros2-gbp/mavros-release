@@ -1,0 +1,12 @@
+Source: ros-jazzy-test-mavros
+Section: misc
+Priority: optional
+Maintainer: "Vladimir Ermakov" <vooon341@gmail.com>
+Build-Depends: debhelper (>= 9.0.0), ros-jazzy-ament-cmake, ros-jazzy-ament-cmake-pytest <!nocheck>, ros-jazzy-ament-cmake-python, ros-jazzy-ament-lint-auto <!nocheck>, ros-jazzy-ament-lint-common <!nocheck>, ros-jazzy-ros-workspace
+Homepage: https://mavros.readthedocs.io/
+Standards-Version: 3.9.2
+
+Package: ros-jazzy-test-mavros
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ros-jazzy-ament-index-python, ros-jazzy-mavros, ros-jazzy-mavros-msgs, ros-jazzy-rclpy, ros-jazzy-std-msgs, ros-jazzy-ros-workspace
+Description: Tests of MAVROS against a real autopilot running as a simulation (SITL)
