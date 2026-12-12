@@ -16,6 +16,7 @@
  */
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 #include <unordered_map>
@@ -181,8 +182,18 @@ public:
   {
     std::lock_guard<std::mutex> lock(mutex);
 
+    using STS = mavlink::common::MAV_SYS_STATUS_SENSOR;
+    using STSE = mavlink::common::MAV_SYS_STATUS_SENSOR_EXTENDED;
+
+    // The extended bit-fields are valid only when the FCU marks them as used.
+    const bool has_extended =
+      last_st.onboard_control_sensors_present & enum_value(STS::EXTENSION_USED);
+    const uint32_t enabled_ext =
+      has_extended ? last_st.onboard_control_sensors_enabled_extended : 0;
+    const uint32_t health_ext = has_extended ? last_st.onboard_control_sensors_health_extended : 0;
+
     if ((last_st.onboard_control_sensors_health & last_st.onboard_control_sensors_enabled) !=
-      last_st.onboard_control_sensors_enabled)
+      last_st.onboard_control_sensors_enabled || (health_ext & enabled_ext) != enabled_ext)
     {
       stat.summary(DiagnosticStatus::ERROR, "Sensor health");
     } else {
@@ -192,8 +203,6 @@ public:
     stat.addf("Sensor present", "0x%08X", last_st.onboard_control_sensors_present);
     stat.addf("Sensor enabled", "0x%08X", last_st.onboard_control_sensors_enabled);
     stat.addf("Sensor health", "0x%08X", last_st.onboard_control_sensors_health);
-
-    using STS = mavlink::common::MAV_SYS_STATUS_SENSOR;
 
     auto check_flag = [&](const std::string & name, STS flag) {
         if (last_st.onboard_control_sensors_enabled & enum_value(flag)) {
@@ -211,6 +220,10 @@ public:
     // enum.pop() # -> remove ENUM_END
     //
     // for k, e in enum:
+    //     # not a sensor: only tells that the extended status bit-field is in use
+    //     if e.name == 'MAV_SYS_STATUS_EXTENSION_USED':
+    //         continue
+    //
     //     desc = (e.description.split(' ', 1)[1]
     //         if e.description.startswith('0x')
     //         else e.description)
@@ -257,6 +270,44 @@ public:
     check_flag("Avoidance/collision prevention", STS::OBSTACLE_AVOIDANCE);
     check_flag("propulsion (actuator, esc, motor or propellor)", STS::PROPULSION);
     // [[[end]]] (sum: f78nmcXfSt)
+
+    if (has_extended) {
+      stat.addf(
+        "Sensor present extended", "0x%08X", last_st.onboard_control_sensors_present_extended);
+      stat.addf("Sensor enabled extended", "0x%08X", enabled_ext);
+      stat.addf("Sensor health extended", "0x%08X", health_ext);
+
+      auto check_flag_ext = [&](const std::string & name, STSE flag) {
+          if (enabled_ext & enum_value(flag)) {
+            stat.add(name, (health_ext & enum_value(flag)) ? "Ok" : "Fail");
+          }
+        };
+
+      // [[[cog:
+      // ename = 'MAV_SYS_STATUS_SENSOR_EXTENDED'
+      //
+      // enum = sorted(common.enums[ename].items())
+      // enum.pop() # -> remove ENUM_END
+      //
+      // for k, e in enum:
+      //     desc = (e.description.split(' ', 1)[1]
+      //         if e.description.startswith('0x')
+      //         else e.description)
+      //     sts = e.name
+      //
+      //     for pfx in ('MAV_SYS_STATUS_SENSOR_', 'MAV_SYS_STATUS_'):
+      //         if sts.startswith(pfx):
+      //             sts = sts[len(pfx):]
+      //             break
+      //     if sts[0].isdigit():
+      //         sts = 'EXTENDED_' + sts
+      //
+      //     cog.outl(f"""check_flag_ext("{desc.strip()}", STSE::{sts});""")
+      // ]]]
+      check_flag_ext("Recovery system (parachute, balloon, retracts etc)", STSE::RECOVERY_SYSTEM);
+      check_flag_ext("Leak detection", STSE::LEAK);
+      // [[[end]]] (sum: IyWambwi2W)
+    }
 
     stat.addf("CPU Load (%)", "%.1f", last_st.load / 10.0);
     stat.addf("Drop rate (%)", "%.1f", last_st.drop_rate_comm / 10.0);
@@ -338,7 +389,7 @@ public:
   {
     std::lock_guard<std::mutex> lock(mutex);
 
-    if (voltage < 0.0f) {
+    if (std::isnan(voltage) || voltage < 0.0f) {
       stat.summary(DiagnosticStatus::ERROR, "No data");
     } else if (voltage < min_voltage) {
       stat.summary(DiagnosticStatus::WARN, "Low voltage");
@@ -346,9 +397,21 @@ public:
       stat.summary(DiagnosticStatus::OK, "Normal");
     }
 
-    stat.addf("Voltage", "%.2f", voltage);
-    stat.addf("Current", "%.1f", current);
-    stat.addf("Remaining", "%.1f", remaining * 100.0f);
+    if (std::isnan(voltage)) {
+      stat.add("Voltage", "unknown");
+    } else {
+      stat.addf("Voltage", "%.2f", voltage);
+    }
+    if (std::isnan(current)) {
+      stat.add("Current", "unknown");
+    } else {
+      stat.addf("Current", "%.1f", current);
+    }
+    if (std::isnan(remaining)) {
+      stat.add("Remaining", "unknown");
+    } else {
+      stat.addf("Remaining", "%.1f", remaining * 100.0f);
+    }
     const int nr_cells = cell_voltage.size();
     if (nr_cells > 1) {
       for (int i = 1; i <= nr_cells; ++i) {
@@ -502,7 +565,8 @@ public:
     conn_heartbeat_mav_type(MAV_TYPE::ONBOARD_CONTROLLER),
     version_retries(RETRIES_COUNT),
     disable_diag(false),
-    has_battery_status0(false)
+    has_battery_status0(false),
+    battery_voltage(NAN)
   {
     batt_diag.reserve(MAX_NR_BATTERY_STATUS);
     batt_diag.emplace_back("Battery");
@@ -803,6 +867,10 @@ private:
   {
     using mavlink::common::MAV_SEVERITY;
 
+    // 'Protocol' log level: events that should not be displayed to users,
+    // see https://mavlink.io/en/services/events.html#event-definitions-and-metadata
+    constexpr uint8_t LOG_LEVEL_PROTOCOL = 8;
+
     std::string arg_str = "-";
     for (const uint8_t & arg : arguments) {
       arg_str += std::to_string(arg) + "-";
@@ -840,6 +908,11 @@ private:
             "FCU: EVENT " << px4_id << " with args " << arg_str);
         break;
       // [[[end]]] (sum: g/XqtqiYn5)
+      case LOG_LEVEL_PROTOCOL:
+        RCLCPP_DEBUG_STREAM(
+          node->get_logger(),
+          "FCU: EVENT " << px4_id << " (protocol) with args " << arg_str);
+        break;
       default:
         RCLCPP_WARN_STREAM(
           node->get_logger(),
@@ -1010,9 +1083,11 @@ private:
       return;
     }
 
-    float volt = stat.voltage_battery / 1000.0f;                // mV
-    float curr = stat.current_battery / 100.0f;                 // 10 mA or -1
-    float rem = stat.battery_remaining / 100.0f;                // or -1
+    // MAVLink marks unknown with UINT16_MAX / -1; BatteryState wants NaN for
+    // unmeasured current / percentage and a real pack voltage.
+    float volt = (stat.voltage_battery == UINT16_MAX) ? NAN : stat.voltage_battery / 1000.0f;
+    float curr = (stat.current_battery == -1) ? NAN : stat.current_battery / 100.0f;
+    float rem = (stat.battery_remaining == -1) ? NAN : stat.battery_remaining / 100.0f;
 
     battery_voltage = volt;
     sys_diag.set(stat);
@@ -1022,6 +1097,9 @@ private:
     sys_status.sensors_present = stat.onboard_control_sensors_present;
     sys_status.sensors_enabled = stat.onboard_control_sensors_enabled;
     sys_status.sensors_health = stat.onboard_control_sensors_health;
+    sys_status.sensors_present_extended = stat.onboard_control_sensors_present_extended;
+    sys_status.sensors_enabled_extended = stat.onboard_control_sensors_enabled_extended;
+    sys_status.sensors_health_extended = stat.onboard_control_sensors_health_extended;
 
     sys_status.load = stat.load;
     sys_status.voltage_battery = stat.voltage_battery;
@@ -1040,12 +1118,20 @@ private:
       return;
     }
 
-    batt_diag[0].set(volt, curr, rem);
+    // Diagnostic current uses the same sign as the published message.
+    float diag_curr = std::isnan(curr) ? NAN : -curr;
+    batt_diag[0].set(volt, diag_curr, rem);
+
+    // No real voltage: the diagnostic reports "No data"; do not publish a
+    // BatteryState with a placeholder voltage.
+    if (std::isnan(volt)) {
+      return;
+    }
 
     auto batt_msg = BatteryMsg();
     batt_msg.header.stamp = node->now();
     batt_msg.voltage = volt;
-    batt_msg.current = -curr;
+    batt_msg.current = diag_curr;
     batt_msg.charge = NAN;
     batt_msg.capacity = NAN;
     batt_msg.design_capacity = NAN;
@@ -1168,11 +1254,11 @@ private:
     auto batt_msg = BatteryMsg();
     batt_msg.header.stamp = node->now();
     batt_msg.voltage = battery_voltage;
-    batt_msg.current = -(bs.current_battery / 100.0f);                 // 10 mA
+    batt_msg.current = (bs.current_battery == -1) ? NAN : -(bs.current_battery / 100.0f);
     batt_msg.charge = NAN;
     batt_msg.capacity = NAN;
     batt_msg.design_capacity = NAN;
-    batt_msg.percentage = bs.battery_remaining / 100.0f;
+    batt_msg.percentage = (bs.battery_remaining == -1) ? NAN : bs.battery_remaining / 100.0f;
     batt_msg.power_supply_status = BatteryMsg::POWER_SUPPLY_STATUS_DISCHARGING;
     batt_msg.power_supply_health = BatteryMsg::POWER_SUPPLY_HEALTH_UNKNOWN;
 
@@ -1253,22 +1339,36 @@ private:
       batt_msg.cell_voltage.push_back(cell_voltage);
       total_voltage += cell_voltage;
     }
-    batt_msg.voltage = total_voltage;
+    // Real cell total, else the SYS_STATUS voltage for battery 0, else unknown.
+    float pack_voltage;
+    if (!batt_msg.cell_voltage.empty()) {
+      pack_voltage = total_voltage;
+    } else if (bs.id == 0 && !std::isnan(battery_voltage)) {
+      pack_voltage = battery_voltage;
+    } else {
+      pack_voltage = NAN;
+    }
+    batt_msg.voltage = pack_voltage;
 
     batt_msg.location = utils::format("id%u", bs.id);
     batt_msg.serial_number = "";
-
-    batt_pub->publish(batt_msg);
-
 
     if (bs.id == 0) {
       has_battery_status0 = true;
     }
 
     if (!disable_diag && bs.id < MAX_NR_BATTERY_STATUS) {
-      batt_diag[bs.id].set(total_voltage, batt_msg.current, batt_msg.percentage);
+      batt_diag[bs.id].set(pack_voltage, batt_msg.current, batt_msg.percentage);
       batt_diag[bs.id].setcell_v(batt_msg.cell_voltage);
     }
+
+    // No real voltage: keep the diagnostic at "No data"; do not publish a
+    // BatteryState with a placeholder voltage.
+    if (std::isnan(pack_voltage)) {
+      return;
+    }
+
+    batt_pub->publish(batt_msg);
   }
 
   void handle_estimator_status(
