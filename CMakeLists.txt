@@ -57,6 +57,7 @@ find_package(nav_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
+find_package(tf2_msgs REQUIRED)
 find_package(trajectory_msgs REQUIRED)
 
 include_directories(
@@ -123,6 +124,7 @@ target_link_libraries(mavros PUBLIC
   ${mavros_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
   ${diagnostic_msgs_TARGETS}
+  ${tf2_msgs_TARGETS}
   diagnostic_updater::diagnostic_updater
   pluginlib::pluginlib
   rcl::rcl
@@ -307,6 +309,14 @@ if(BUILD_TESTING)
     TIMEOUT 120
   )
 
+  # Link-to-link forwarding (UDP in, route, UDP out). Not registered as a
+  # test: run it manually to compare builds.
+  ament_add_google_benchmark_executable(mavros-router-forward-benchmark test/test_router_forward_benchmark.cpp)
+  target_link_libraries(mavros-router-forward-benchmark
+    mavros
+    ${mavros_msgs_TARGETS}
+  )
+
   ament_add_gmock(mavros-uas-test test/test_uas.cpp)
   target_link_libraries(mavros-uas-test
     mavros
@@ -330,6 +340,14 @@ if(BUILD_TESTING)
     mavros ${nav_msgs_TARGETS} ${std_srvs_TARGETS} ${trajectory_msgs_TARGETS}
   )
 
+  ament_add_gtest(mavros-plugin-setpoint-attitude-body-rate
+    test/test_setpoint_attitude_body_rate.cpp)
+  target_link_libraries(mavros-plugin-setpoint-attitude-body-rate
+    mavros
+    ${geometry_msgs_TARGETS}
+    ${mavros_msgs_TARGETS}
+  )
+
   ament_add_gtest(mavros-plugin-command test/test_command.cpp)
   target_link_libraries(mavros-plugin-command
     mavros
@@ -339,6 +357,63 @@ if(BUILD_TESTING)
   ament_add_gtest(mavros-plugin-sys-status test/test_sys_status.cpp)
   target_link_libraries(mavros-plugin-sys-status
     mavros
+    ${mavros_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-battery-unknown test/test_battery_unknown.cpp)
+  target_link_libraries(mavros-plugin-battery-unknown
+    mavros
+    ${mavros_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-attitude-covariance test/test_attitude_covariance.cpp)
+  target_link_libraries(mavros-plugin-attitude-covariance
+    mavros
+    ${geometry_msgs_TARGETS}
+    ${mavros_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-local-position-cov test/test_local_position_covariance.cpp)
+  target_link_libraries(mavros-plugin-local-position-cov
+    mavros
+    ${geometry_msgs_TARGETS}
+    ${mavros_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-global-position-cov test/test_global_position_covariance.cpp)
+  target_link_libraries(mavros-plugin-global-position-cov
+    mavros angles::angles
+    ${geometry_msgs_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-wind-estimation-cov test/test_wind_estimation_covariance.cpp)
+  target_link_libraries(mavros-plugin-wind-estimation-cov
+    mavros angles::angles
+    ${geometry_msgs_TARGETS}
+    ${sensor_msgs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-home-position-frame test/test_home_position_frame.cpp)
+  target_link_libraries(mavros-plugin-home-position-frame
+    mavros
+    ${geographic_msgs_TARGETS}
+    ${geometry_msgs_TARGETS}
+    ${mavros_msgs_TARGETS}
+    ${std_srvs_TARGETS}
+  )
+
+  ament_add_gtest(mavros-plugin-setpoint-global-altitude test/test_setpoint_global_altitude.cpp)
+  target_link_libraries(mavros-plugin-setpoint-global-altitude
+    mavros
+    ${geographic_msgs_TARGETS}
+    ${geometry_msgs_TARGETS}
     ${mavros_msgs_TARGETS}
   )
 
