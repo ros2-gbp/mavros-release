@@ -83,6 +83,13 @@ restart.
 - `rt_sched_fifo_priority` (int, default `0`, read-only) - `SCHED_FIFO` priority
   (1..99) for the router io thread (`router-io`). `0` keeps the default
   scheduler. See [Real-time scheduling](#real-time-scheduling).
+- `stale_remote_period` (double, default `60.0`, read-only) - period in seconds
+  of the sweep that forgets remote systems. A system that stays silent for one
+  to two periods is no longer a routing target. A UDP sender with no system
+  left is dropped at the sweep after that.
+- `max_remotes_per_peer` (int, default `1024`, read-only) - how many remote
+  addresses (systems and their components) the router learns from one peer
+  of an endpoint. Messages from further ones are still routed.
 
 #### Services
 
@@ -99,6 +106,9 @@ restart.
 
 The Router exposes a `MAVROS Router` diagnostic task with the routed/sent/dropped
 message counters.
+Each endpoint has a task of its own with the link counters, the remote systems
+heard there and its peers. A client link that is not connected reports
+`not connected`.
 
 #### Message routing
 
@@ -111,6 +121,25 @@ The Router forwards MAVLink between endpoints with these rules:
 5. GCS targeted → FCU/UAS with matching address.
 6. UAS broadcast → FCU, GCS.
 7. UAS targeted → FCU/GCS.
+
+A targeted message is only sent to a destination the Router has heard from,
+as the MAVLink routing rules require:
+
+- target system and component known → the endpoints (and peers) that
+  component was heard on;
+- component not known, system known → the endpoints the system was heard on;
+- system not known → the message is dropped and counted in
+  `Messages dropped`. It is not turned into a broadcast.
+
+A device that stays silent until it is spoken to still gets every broadcast
+(heartbeats included) on a link with a fixed remote, and is learned from its
+first answer.
+
+An endpoint can have several peers behind it: the clients of a TCP or WebSocket
+server, the remotes of a UDP socket. A targeted message goes only to the peer
+the target was heard from, a broadcast to all of them. Messages are never sent
+back to the endpoint they came from, so peers of one endpoint do not hear each
+other. See [Connection URLs](connection_urls.md#peers).
 
 ### mavros::uas::UAS
 
@@ -145,6 +174,20 @@ it with plain options throws `std::invalid_argument` during plugin construction.
 - `base_link_frame_id` (string, default `base_link`) - body-fixed tf frame.
 - `odom_frame_id` (string, default `odom`) - odometry tf frame.
 - `map_frame_id` (string, default `map`) - world-fixed tf frame.
+- `tf.static_only` (bool, default `false`, read-only) - fill the tf2 buffer
+  only from `/tf_static`, through a subscription of the UAS node instead of a
+  tf2 listener: no `/tf` subscription and no listener node or thread. Enough
+  for the odometry plugin with the default frame ids, which needs only static
+  transforms the UAS publishes. Plugins listening to tf (`fake_gps`,
+  `landing_target`, `vision_pose_estimate`) then get only static transforms.
+  The subscription is served by the executor that spins the UAS node: a
+  `tf2_buffer` lookup with a timeout in a callback of the UAS node (e.g. a
+  MAVLink message handler) blocks it, and with a single-threaded executor
+  waits the whole timeout. In-tree plugins do no such lookups. Being a
+  subscription of the UAS node, it also follows the UAS node's remap rules
+  (e.g. `mavros:/tf_static:=...`), which the listener's own node ignores;
+  it allows the same QoS overrides as the listener (depth, history,
+  reliability).
 - `rt_sched_fifo_priority` (int, default `0`, read-only) - `SCHED_FIFO` priority
   (1..99) for the UAS plugin executor threads (`uas-exec/*`). `0` keeps the
   default scheduler. See [Real-time scheduling](#real-time-scheduling).
@@ -251,11 +294,11 @@ Launch files
 Launch files are provided for use with common FCUs, in particular
 [Pixhawk](https://pixhawk.org/):
 
-  - [px4.launch](https://github.com/mavlink/mavros/blob/master/mavros/launch/px4.launch) - for use with the PX4 Autopilot
+  - [px4.launch](https://github.com/mavlink/mavros/blob/ros2/mavros/launch/px4.launch) - for use with the PX4 Autopilot
     (for VTOL, multicopters and planes)
-  - [apm.launch](https://github.com/mavlink/mavros/blob/master/mavros/launch/apm.launch) - for use with ArduPilot flight stacks
+  - [apm.launch](https://github.com/mavlink/mavros/blob/ros2/mavros/launch/apm.launch) - for use with ArduPilot flight stacks
     (e.g. all versions of ArduPlane, ArduCopter, …)
-  - [test_compose.launch.py](https://github.com/mavlink/mavros/blob/master/mavros/launch/test_compose.launch.py) - loads
+  - [test_compose.launch.py](https://github.com/mavlink/mavros/blob/ros2/mavros/launch/test_compose.launch.py) - loads
     `mavros::router::Router` and one or two `mavros::uas::UAS` nodes as composable
     nodes into a component container.
 
@@ -356,7 +399,7 @@ And publishes `joint_states` (`sensor_msgs/JointState`).
 
 Configuration is given in a single `config` parameter (a YAML mapping of joint
 name to RC channel settings). See the example below and the shipped
-[servo\_state\_publisher.yaml](https://github.com/mavlink/mavros/blob/master/mavros_extras/launch/servo_state_publisher.yaml):
+[servo\_state\_publisher.yaml](https://github.com/mavlink/mavros/blob/ros2/mavros_extras/launch/servo_state_publisher.yaml):
 
 ```yaml
 aileron:
