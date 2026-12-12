@@ -1,0 +1,12 @@
+Source: ros-lyrical-mavros-px4-events
+Section: misc
+Priority: optional
+Maintainer: "Vladimir Ermakov" <vooon341@gmail.com>
+Build-Depends: debhelper (>= 9.0.0), libgeographiclib-dev, liblzma-dev, ros-lyrical-ament-cmake, ros-lyrical-ament-cmake-gtest <!nocheck>, ros-lyrical-ament-lint-auto <!nocheck>, ros-lyrical-ament-lint-common <!nocheck>, ros-lyrical-diagnostic-updater, ros-lyrical-geometry-msgs, ros-lyrical-libmavconn, ros-lyrical-mavlink, ros-lyrical-mavros, ros-lyrical-mavros-msgs, ros-lyrical-pluginlib, ros-lyrical-rcl-interfaces, ros-lyrical-rclcpp, ros-lyrical-rcpputils, ros-lyrical-sensor-msgs, ros-lyrical-tf2-eigen, ros-lyrical-tf2-ros, ros-lyrical-ros-workspace
+Homepage: https://index.ros.org/p/mavros_px4_events/#lyrical
+Standards-Version: 3.9.2
+
+Package: ros-lyrical-mavros-px4-events
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, libgeographiclib-dev, liblzma-dev, ros-lyrical-diagnostic-updater, ros-lyrical-geometry-msgs, ros-lyrical-libmavconn, ros-lyrical-mavlink, ros-lyrical-mavros, ros-lyrical-mavros-msgs, ros-lyrical-pluginlib, ros-lyrical-rcl-interfaces, ros-lyrical-rclcpp, ros-lyrical-rcpputils, ros-lyrical-sensor-msgs, ros-lyrical-tf2-eigen, ros-lyrical-tf2-ros, ros-lyrical-ros-workspace
+Description: Optional PX4 event decoding plugin for MAVROS.
